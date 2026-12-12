@@ -6,13 +6,12 @@ param([switch]$DesactivarLauncherOriginal)
 . "$PSScriptRoot\comun.ps1"
 Conectar
 
-if (-not (Test-Path "$(RespaldoInicial)\estado.txt")) { Info 'No hay punto de restauración: lo creo primero.'; & "$PSScriptRoot\respaldo.ps1" }
-$Est = "$(RespaldoInicial)\estado.txt"
+if (-not (Test-Path "$(RespaldoInicial)/estado.txt")) { Info 'No hay punto de restauración: lo creo primero.'; & "$PSScriptRoot\respaldo.ps1" }
+$Est = "$(RespaldoInicial)/estado.txt"
 New-Item -ItemType Directory -Force -Path $Respaldos | Out-Null
 $Log = Join-Path $Respaldos "instalacion-$(Get-Date -Format 'yyyyMMdd-HHmmss').log"
 Start-Transcript -Path $Log | Out-Null
 try {
-    $DirApks = Join-Path (Split-Path $PSScriptRoot -Parent) 'apks'
     New-Item -ItemType Directory -Force -Path $DirApks | Out-Null
     foreach ($apk in $Apks) {
         $ruta = Join-Path $DirApks $apk
@@ -29,6 +28,13 @@ try {
         if ($LASTEXITCODE -ne 0 -or -not ($r -match 'Success')) { Fallo "Falló la instalación de $($Apks[$i]): $r" }
         Anotar $Est "instalado_$($Paquetes[$i])=si"
     }
+
+    Info 'Permisos de "Continuar viendo" (uso de apps y sesiones multimedia)...'
+    ShTv appops set io.github.morenoeste.tvhud.inicio GET_USAGE_STATS allow | Out-Null
+    ShTv cmd notification allow_listener $OyenteMedios | Out-Null
+    $g = ShTv pm grant io.github.morenoeste.tvhud.inicio com.android.providers.tv.permission.READ_EPG_DATA 2>&1
+    if ($LASTEXITCODE -ne 0) { Info 'Watch Next: el sistema no concede READ_EPG_DATA (normal); se usan multimedia y apps recientes.' }
+    Anotar $Est 'permisos_continuar=si'
 
     Info 'Poniendo Inicio HUD como pantalla de inicio...'
     $r = ShTv cmd package set-home-activity $InicioComponente

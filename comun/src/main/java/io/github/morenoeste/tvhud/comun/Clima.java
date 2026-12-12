@@ -69,8 +69,6 @@ public final class Clima {
 
     public interface Oyente { void alRecibir(Datos datos); }
 
-    private static final Handler PRINCIPAL = new Handler(Looper.getMainLooper());
-
     private Clima() {}
 
     /** Devuelve la última lectura guardada (o datos vacíos). */
@@ -88,6 +86,7 @@ public final class Clima {
     /** Pide el clima en un hilo aparte y responde en el hilo principal. */
     public static void actualizar(Context ctx, Oyente oyente) {
         final Context app = ctx.getApplicationContext();
+        final Handler principal = new Handler(Looper.getMainLooper());
         new Thread(() -> {
             Datos d;
             try {
@@ -100,7 +99,7 @@ public final class Clima {
                 d = guardado(app);
             }
             final Datos fin = d;
-            PRINCIPAL.post(() -> oyente.alRecibir(fin));
+            principal.post(() -> oyente.alRecibir(fin));
         }, "clima").start();
     }
 

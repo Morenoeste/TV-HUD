@@ -1,4 +1,4 @@
-name: Compilar APK
+name: Compilar, probar y simular
 
 on:
   push:
@@ -28,8 +28,28 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Compilar
-        run: ./gradlew --no-daemon assembleDebug lintDebug
+      - name: Compilar, pruebas unitarias y lint
+        run: ./gradlew --no-daemon assembleDebug testDebugUnitTest lintDebug
+
+      - name: Resumen de pruebas y lint
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=0
+          for x in glob.glob('*/build/test-results/testDebugUnitTest/*.xml'):
+              r=ET.parse(x).getroot(); t+=int(r.get('tests')); f+=int(r.get('failures')); e+=int(r.get('errors'))
+          print(f"### Pruebas unitarias: {t} ejecutadas, {f} fallas, {e} errores\n")
+          for x in glob.glob('*/build/reports/lint-results-debug.xml'):
+              issues=ET.parse(x).getroot().findall('issue')
+              sev={}
+              for i in issues: sev[i.get('severity')]=sev.get(i.get('severity'),0)+1
+              print(f"- lint {x.split('/')[0]}: {sev or 'sin avisos'}")
+              for i in issues:
+                  if i.get('severity') in ('Error','Fatal'):
+                      loc=i.find('location')
+                      print(f"  - **{i.get('id')}** {i.get('message')} ({loc.get('file').split('/src/')[-1] if loc is not None else ''}:{loc.get('line') if loc is not None else ''})")
+          PY
 
       - name: Reunir APK
         run: |
@@ -44,6 +64,14 @@ jobs:
           name: apks
           path: salida/*.apk
 
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reportes
+          path: |
+            */build/reports/
+            */build/test-results/
+
       - name: Publicar en la versión "ultima"
         if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/')
         env:
@@ -55,3 +83,54 @@ jobs:
           gh release upload ultima salida/*.apk --clobber
           gh release edit ultima --target "$GITHUB_SHA" \
             --notes "APK compilados automáticamente desde ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Los scripts de instalación los descargan de aquí."
+
+  simular:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: apks
+
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Herramientas para páginas de prueba
+        run: sudo apt-get install -y imagemagick >/dev/null && pwsh -v
+
+      - name: Emulador Android TV 11 + simulación
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: android-tv
+          arch: x86
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: false
+          script: bash scripts/simular-emulador.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulacion
+          path: simulacion/
+
+      - name: Publicar capturas en la versión "simulacion"
+        if: always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd simulacion || exit 0
+          tar czf registros.tar.gz *.log *.txt *.xml respaldos-* 2>/dev/null || true
+          gh release view simulacion >/dev/null 2>&1 || \
+            gh release create simulacion --prerelease --title "Simulación en emulador" \
+              --notes "Capturas y resultados de la simulación automática (emulador Android TV 11). Solo interfaz de TV-HUD con páginas de prueba generadas; ninguna imagen con derechos."
+          gh release upload simulacion *.png resultados.md registros.tar.gz --clobber || true
+          gh release edit simulacion --target "$GITHUB_SHA" || true

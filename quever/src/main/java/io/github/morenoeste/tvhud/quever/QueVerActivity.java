@@ -13,14 +13,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -30,19 +26,13 @@ import io.github.morenoeste.tvhud.comun.Clima;
 import io.github.morenoeste.tvhud.comun.FondoClimaView;
 import io.github.morenoeste.tvhud.comun.Hud;
 import io.github.morenoeste.tvhud.comun.Registro;
+import io.github.morenoeste.tvhud.comun.Tema;
 
 /**
  * Pregunta con quién, cuánto tiempo y qué ánimo, y recomienda 3 títulos de un
  * catálogo local (texto, sin portadas). Al elegir uno lo busca en Google TV.
  */
 public class QueVerActivity extends Activity {
-
-    static final class Titulo {
-        String nombre, tipo, donde;
-        int minutos, anio;
-        Set<String> animos = new HashSet<>(), publico = new HashSet<>();
-        int puntos;
-    }
 
     private static final String[][] PUBLICO = {
             {"solo", "Solo"}, {"pareja", "En pareja"}, {"familia", "En familia"}, {"amigos", "Con amigos"}};
@@ -53,9 +43,8 @@ public class QueVerActivity extends Activity {
             {"reir", "Reír"}, {"accion", "Acción"}, {"suspenso", "Suspenso"}, {"pensar", "Pensar"},
             {"relajar", "Relajarme"}, {"miedo", "Miedo"}, {"emocion", "Emocionarme"}};
 
-    private final List<Titulo> catalogo = new ArrayList<>();
+    private Recomendador recomendador = new Recomendador(new ArrayList<>(), new Random());
     private final Set<String> mostrados = new HashSet<>();
-    private final Random azar = new Random();
     private String publico, tiempo, animo;
 
     private LinearLayout contenido;
@@ -67,6 +56,9 @@ public class QueVerActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         Registro.instalarCapturador(this);
+        String tema = getIntent().getStringExtra("tema");
+        if (tema != null) Tema.guardar(this, Tema.desdeClave(tema));
+        else Tema.cargar(this);
         cargarCatalogo();
         setContentView(construir());
         fondo.setClima(Clima.guardado(this));
@@ -103,15 +95,15 @@ public class QueVerActivity extends Activity {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Hud.dp(this, 760), -2, Gravity.CENTER);
         raiz.addView(panel, lp);
 
-        TextView marca = Hud.texto(this, 13, Hud.ROJO, true);
+        TextView marca = Hud.texto(this, 13, Tema.actual().acento, true);
         marca.setText("¿QUÉ VER?");
         marca.setLetterSpacing(0.25f);
         panel.addView(marca);
-        pregunta = Hud.texto(this, 30, Hud.TEXTO, true);
+        pregunta = Hud.texto(this, 30, Tema.actual().texto, true);
         pregunta.setGravity(Gravity.CENTER);
         pregunta.setPadding(0, Hud.dp(this, 6), 0, Hud.dp(this, 4));
         panel.addView(pregunta);
-        ayuda = Hud.texto(this, 14, Hud.TEXTO_SUAVE, false);
+        ayuda = Hud.texto(this, 14, Tema.actual().textoSuave, false);
         ayuda.setGravity(Gravity.CENTER);
         panel.addView(ayuda);
 
@@ -166,8 +158,9 @@ public class QueVerActivity extends Activity {
     }
 
     private TextView boton(String texto) {
-        TextView b = Hud.texto(this, 17, Hud.TEXTO, true);
+        TextView b = Hud.texto(this, 17, Tema.actual().texto, true);
         b.setText(texto);
+        b.setTextColor(Hud.colorTextoBaldosa());
         b.setGravity(Gravity.CENTER);
         b.setFocusable(true);
         b.setClickable(true);
@@ -185,15 +178,15 @@ public class QueVerActivity extends Activity {
     // ------------------------------------------------------------ recomendación
 
     private void recomendar() {
-        List<Titulo> elegidos = elegir(3);
+        List<Recomendador.Titulo> elegidos = elegir(3);
         pregunta.setText("Te recomiendo…");
         ayuda.setText(resumenRespuestas());
         if (elegidos.isEmpty()) {
-            TextView t = Hud.texto(this, 18, Hud.TEXTO, false);
+            TextView t = Hud.texto(this, 18, Tema.actual().texto, false);
             t.setText("No encontré más opciones con esas respuestas.");
             contenido.addView(t);
         }
-        for (Titulo t : elegidos) {
+        for (Recomendador.Titulo t : elegidos) {
             mostrados.add(t.nombre);
             contenido.addView(tarjeta(t));
         }
@@ -209,7 +202,7 @@ public class QueVerActivity extends Activity {
         contenido.getChildAt(0).requestFocus();
     }
 
-    private View tarjeta(Titulo t) {
+    private View tarjeta(Recomendador.Titulo t) {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setFocusable(true);
@@ -217,9 +210,13 @@ public class QueVerActivity extends Activity {
         c.setBackground(Hud.baldosa(this));
         int p = Hud.dp(this, 12);
         c.setPadding(p + p, p, p + p, p);
-        TextView n = Hud.texto(this, 20, Hud.TEXTO, true);
+        TextView n = Hud.texto(this, 20, Tema.actual().texto, true);
         n.setText(t.nombre);
-        TextView d = Hud.texto(this, 14, Hud.TEXTO_SUAVE, false);
+        n.setTextColor(Hud.colorTextoBaldosa());
+        n.setDuplicateParentStateEnabled(true);
+        TextView d = Hud.texto(this, 14, Tema.actual().textoSuave, false);
+        d.setTextColor(Hud.colorTextoBaldosa());
+        d.setDuplicateParentStateEnabled(true);
         String tipo = t.tipo.equals("pelicula") ? "Película" : t.tipo.equals("serie") ? "Serie" : "Corto";
         String dur = t.tipo.equals("pelicula") ? t.minutos + " min" : "~" + t.minutos + " min por episodio";
         d.setText(tipo + " · " + t.anio + " · " + dur + " · " + t.donde + "   ▸ OK para buscar");
@@ -243,33 +240,8 @@ public class QueVerActivity extends Activity {
         return "";
     }
 
-    List<Titulo> elegir(int cuantos) {
-        Set<String> recientes = recientes();
-        List<Titulo> candidatos = new ArrayList<>();
-        for (Titulo t : catalogo) {
-            if (mostrados.contains(t.nombre)) continue;
-            int pts = 0;
-            if (t.animos.contains(animo)) pts += 5;
-            if (t.publico.contains(publico)) pts += 3;
-            else if ("familia".equals(publico)) continue; // nada no apto para familia
-            pts += ajusteTiempo(t);
-            if (recientes.contains(t.nombre)) pts -= 3;
-            if (pts <= 2) continue;
-            t.puntos = pts * 10 + azar.nextInt(10); // empate aleatorio
-            candidatos.add(t);
-        }
-        Collections.sort(candidatos, (a, b) -> b.puntos - a.puntos);
-        return new ArrayList<>(candidatos.subList(0, Math.min(cuantos, candidatos.size())));
-    }
-
-    private int ajusteTiempo(Titulo t) {
-        switch (tiempo == null ? "" : tiempo) {
-            case "corto": return t.minutos <= 30 ? 3 : -4;
-            case "medio": return t.tipo.equals("serie") && t.minutos <= 60 ? 3 : t.minutos <= 100 ? 1 : -2;
-            case "pelicula": return t.tipo.equals("pelicula") ? (t.minutos <= 140 ? 3 : 2) : -3;
-            case "maraton": return t.tipo.equals("serie") ? 3 : t.minutos >= 150 ? 1 : -2;
-            default: return 0;
-        }
+    List<Recomendador.Titulo> elegir(int cuantos) {
+        return recomendador.elegir(publico, tiempo, animo, mostrados, recientes(), cuantos);
     }
 
     private SharedPreferences prefs() { return getSharedPreferences("quever", MODE_PRIVATE); }
@@ -313,21 +285,7 @@ public class QueVerActivity extends Activity {
             int n;
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n); // readAllBytes() requiere API 33
             String json = new String(out.toByteArray(), StandardCharsets.UTF_8);
-            JSONArray a = new JSONObject(json).getJSONArray("titulos");
-            for (int i = 0; i < a.length(); i++) {
-                JSONObject o = a.getJSONObject(i);
-                Titulo t = new Titulo();
-                t.nombre = o.getString("t");
-                t.tipo = o.optString("tipo", "pelicula");
-                t.minutos = o.optInt("min", 100);
-                t.anio = o.optInt("anio", 0);
-                t.donde = o.optString("donde", "");
-                JSONArray an = o.optJSONArray("animos");
-                for (int j = 0; an != null && j < an.length(); j++) t.animos.add(an.getString(j));
-                JSONArray pu = o.optJSONArray("publico");
-                for (int j = 0; pu != null && j < pu.length(); j++) t.publico.add(pu.getString(j));
-                catalogo.add(t);
-            }
+            recomendador = new Recomendador(Recomendador.leer(json), new Random());
         } catch (Exception e) {
             Registro.error(this, "No se pudo leer catalogo.json", e);
         }

@@ -26,6 +26,7 @@ import io.github.morenoeste.tvhud.comun.FondoClimaView;
 import io.github.morenoeste.tvhud.comun.Hud;
 import io.github.morenoeste.tvhud.comun.Notas;
 import io.github.morenoeste.tvhud.comun.Registro;
+import io.github.morenoeste.tvhud.comun.Tema;
 
 /**
  * HUD del protector: reloj y clima a la izquierda, página de cómic a la derecha
@@ -36,6 +37,8 @@ import io.github.morenoeste.tvhud.comun.Registro;
 public class VistaProtector extends FrameLayout {
 
     private static final long CADA_PAGINA = 25_000;
+    /** Fondo del protector casi quieto: nubes y lluvia a pocos cuadros para mantener la CPU baja. */
+    static final int FPS_FONDO = 6;
     private static final long CADA_RELOJ = 10_000;
     private static final long CADA_CLIMA = 20 * 60_000;
     private static final long CADA_NOTA = 15_000;
@@ -54,7 +57,6 @@ public class VistaProtector extends FrameLayout {
     private List<String> notas = new ArrayList<>();
     private int indiceNota = -1;
     private int paso = 0;
-    private android.animation.ValueAnimator paneo;
 
     private final Runnable relojTic = new Runnable() {
         @Override public void run() { pintarReloj(); h.postDelayed(this, CADA_RELOJ); }
@@ -80,6 +82,7 @@ public class VistaProtector extends FrameLayout {
 
     public VistaProtector(Context c) {
         super(c);
+        Tema.cargar(c);
         setBackgroundColor(Color.BLACK);
         fondo = new FondoClimaView(c);
         addView(fondo, new LayoutParams(-1, -1));
@@ -96,8 +99,8 @@ public class VistaProtector extends FrameLayout {
         izq.setGravity(Gravity.BOTTOM);
         hud.addView(izq, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        tHora = Hud.texto(c, 96, Hud.TEXTO, true);
-        tFecha = Hud.texto(c, 22, Hud.TEXTO, false);
+        tHora = Hud.texto(c, 96, Tema.actual().texto, true);
+        tFecha = Hud.texto(c, 22, Tema.actual().texto, false);
         izq.addView(tHora);
         izq.addView(tFecha);
 
@@ -107,8 +110,8 @@ public class VistaProtector extends FrameLayout {
         clima.setBackground(Hud.panel(c));
         int p = Hud.dp(c, 14);
         clima.setPadding(p + p, p, p + p, p);
-        tTemp = Hud.texto(c, 40, Hud.TEXTO, true);
-        tDesc = Hud.texto(c, 15, Hud.TEXTO_SUAVE, false);
+        tTemp = Hud.texto(c, 40, Tema.actual().texto, true);
+        tDesc = Hud.texto(c, 15, Tema.actual().textoSuave, false);
         tDesc.setPadding(p, 0, 0, 0);
         clima.addView(tTemp);
         clima.addView(tDesc);
@@ -120,10 +123,10 @@ public class VistaProtector extends FrameLayout {
         notasPanel.setOrientation(LinearLayout.VERTICAL);
         notasPanel.setBackground(Hud.panel(c));
         notasPanel.setPadding(p + p, p, p + p, p);
-        TextView et = Hud.texto(c, 12, Hud.ROJO, true);
+        TextView et = Hud.texto(c, 12, Tema.actual().acento, true);
         et.setText("NOTAS");
         et.setLetterSpacing(0.2f);
-        tNota = Hud.texto(c, 18, Hud.TEXTO, false);
+        tNota = Hud.texto(c, 18, Tema.actual().texto, false);
         tNota.setMaxLines(3);
         tNota.setEllipsize(TextUtils.TruncateAt.END);
         notasPanel.addView(et);
@@ -135,22 +138,23 @@ public class VistaProtector extends FrameLayout {
 
         // Columna derecha: página de cómic dentro de un marco de cristal.
         marco = new FrameLayout(c);
-        marco.setBackground(Hud.panel(c, Color.argb(110, 5, 8, 20), Hud.BORDE, 2));
+        marco.setBackground(Hud.panel(c, Color.argb(110, 5, 8, 20), Tema.actual().panelBorde, Tema.actual().comic ? 4 : 2));
         int pm = Hud.dp(c, 8);
         marco.setPadding(pm, pm, pm, pm);
         marco.setClipToPadding(true);
         marco.setClipChildren(true);
+        // Marco con proporción de página de cómic (~2:3) a todo lo alto.
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
-        int anchoMarco = Math.round(dm.widthPixels * 0.36f);
+        int anchoMarco = Math.round((dm.heightPixels - 2f * m) * 0.68f);
         hud.addView(marco, new LinearLayout.LayoutParams(anchoMarco, -1));
         for (int i = 0; i < 2; i++) {
             ImageView iv = new ImageView(c);
-            iv.setScaleType(ImageView.ScaleType.MATRIX);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             iv.setAlpha(0f);
             marco.addView(iv, new LayoutParams(-1, -1));
             paginas[i] = iv;
         }
-        tPagina = Hud.texto(c, 15, Hud.TEXTO_SUAVE, false);
+        tPagina = Hud.texto(c, 15, Tema.actual().textoSuave, false);
         tPagina.setGravity(Gravity.CENTER);
         tPagina.setPadding(p, p, p, p);
         marco.addView(tPagina, new LayoutParams(-1, -2, Gravity.BOTTOM));
@@ -160,6 +164,7 @@ public class VistaProtector extends FrameLayout {
         pintarClima(Clima.guardado(getContext()));
         archivos = listarPaginas();
         notas = Notas.leer(getContext());
+        fondo.setFps(FPS_FONDO);
         fondo.setAnimar(true);
         h.post(relojTic);
         h.post(climaTic);
@@ -171,7 +176,6 @@ public class VistaProtector extends FrameLayout {
     public void detener() {
         h.removeCallbacksAndMessages(null);
         fondo.setAnimar(false);
-        if (paneo != null) paneo.cancel();
         for (ImageView iv : paginas) {
             iv.animate().cancel();
             iv.setImageDrawable(null);
@@ -208,8 +212,12 @@ public class VistaProtector extends FrameLayout {
             h.postDelayed(() -> mostrarPagina(indice), 300);
             return;
         }
-        Bitmap bmp = decodificar(archivos.get(indice), ancho);
-        if (bmp == null) return;
+        Bitmap bmp = decodificar(archivos.get(indice), ancho, alto);
+        if (bmp == null) { // archivo dañado: se quita de la lista y se sigue
+            archivos.remove(indice);
+            if (!archivos.isEmpty()) mostrarPagina(indice);
+            return;
+        }
         tPagina.setText(archivos.size() > 1 ? (indice + 1) + " / " + archivos.size() : "");
 
         ImageView sale = paginas[visible];
@@ -218,42 +226,19 @@ public class VistaProtector extends FrameLayout {
         entra.animate().cancel();
         entra.setImageBitmap(bmp);
 
-        // Escala al ancho del marco; si la página es más alta, se desplaza despacio hacia abajo.
-        float escala = (float) ancho / bmp.getWidth();
-        float altoEsc = bmp.getHeight() * escala;
-        android.graphics.Matrix mx = new android.graphics.Matrix();
-        mx.setScale(escala, escala);
-        float y0 = altoEsc < alto ? (alto - altoEsc) / 2f : 0f;
-        mx.postTranslate(0, y0);
-        entra.setImageMatrix(mx);
+        // Página completa ajustada al marco (proporción de página de cómic: sin paneo, menos CPU).
         entra.animate().alpha(1f).setDuration(900).start();
-        if (paneo != null) paneo.cancel();
-        paneo = null;
-        if (altoEsc > alto) {
-            // Paneo vertical animando la matriz (mover la vista recortaría la imagen).
-            final float recorrido = altoEsc - alto;
-            paneo = android.animation.ValueAnimator.ofFloat(0f, -recorrido);
-            paneo.setDuration(CADA_PAGINA - 2500);
-            paneo.setStartDelay(1500);
-            paneo.setInterpolator(new android.view.animation.LinearInterpolator());
-            paneo.addUpdateListener(a -> {
-                android.graphics.Matrix m2 = new android.graphics.Matrix();
-                m2.setScale(escala, escala);
-                m2.postTranslate(0, (float) a.getAnimatedValue());
-                entra.setImageMatrix(m2);
-            });
-            paneo.start();
-        }
         sale.animate().alpha(0f).setDuration(900).withEndAction(() -> sale.setImageDrawable(null)).start();
     }
 
-    private Bitmap decodificar(File f, int anchoObjetivo) {
+    private Bitmap decodificar(File f, int anchoObjetivo, int altoObjetivo) {
         try {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(f.getAbsolutePath(), o);
             int muestra = 1;
-            while (o.outWidth / (muestra * 2) >= anchoObjetivo) muestra *= 2;
+            if (o.outWidth <= 0 || o.outHeight <= 0) throw new IllegalArgumentException("imagen inválida");
+            while (o.outWidth / (muestra * 2) >= anchoObjetivo && o.outHeight / (muestra * 2) >= altoObjetivo) muestra *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = muestra;
             o.inPreferredConfig = Bitmap.Config.RGB_565;

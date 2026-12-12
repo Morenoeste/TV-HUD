@@ -22,6 +22,7 @@ for k in "${CLAVES_PROTECTOR[@]}"; do
   else sh_tv settings put secure "$k" "$v"; fi
 done
 
+sh_tv cmd notification disallow_listener "$OYENTE_MEDIOS" >/dev/null 2>&1 || true
 for p in "${PAQUETES[@]}"; do
   if [ "$(leer_estado "$EST" "ya_instalado_$p")" = si ]; then
     aviso "$p ya estaba antes del respaldo: no lo desinstalo."; continue
@@ -38,9 +39,21 @@ if [ -n "$HOME_ORIG" ] && [[ "$HOME_ORIG" == */* ]]; then
 fi
 sh_tv input keyevent KEYCODE_HOME
 
-info "Comparando con el respaldo…"
-sh_tv pm list packages -3 | sort > /tmp/tvhud-terceros-ahora.txt
-sort "$(respaldo_inicial)/paquetes-terceros.txt" > /tmp/tvhud-terceros-antes.txt
-diff /tmp/tvhud-terceros-antes.txt /tmp/tvhud-terceros-ahora.txt && info "Apps de terceros: igual que en el respaldo." || aviso "Hay diferencias en apps de terceros (arriba: < antes, > ahora)."
-info "Inicio actual: $(home_actual)"
-info "Restauración terminada."
+info "Verificando contra el respaldo…"
+PROBLEMAS=0
+TMP="$(mktemp -d)"
+sh_tv pm list packages -3 | sort > "$TMP/ahora.txt"
+sort "$(respaldo_inicial)/paquetes-terceros.txt" > "$TMP/antes.txt"
+if diff "$TMP/antes.txt" "$TMP/ahora.txt"; then info "Apps de terceros: igual que en el respaldo."
+else aviso "Hay diferencias en apps de terceros (< antes, > ahora)."; PROBLEMAS=1; fi
+sh_tv pm list packages -d | sort > "$TMP/desact-ahora.txt"
+if ! diff <(sort "$(respaldo_inicial)/paquetes-desactivados.txt") "$TMP/desact-ahora.txt" >/dev/null; then
+  aviso "Las apps desactivadas no coinciden con el respaldo."; PROBLEMAS=1; fi
+for k in "${CLAVES_PROTECTOR[@]}" enabled_notification_listeners; do
+  antes="$(leer_estado "$EST" "$k")"; ahora="$(sh_tv settings get secure "$k")"
+  [ "$antes" = "$ahora" ] || { aviso "settings secure $k: antes '$antes', ahora '$ahora'"; PROBLEMAS=1; }
+done
+H="$(home_actual)"; info "Inicio actual: $H"
+case "$H" in *tvhud*) aviso "El inicio sigue apuntando a TV-HUD."; PROBLEMAS=1 ;; esac
+rm -rf "$TMP"
+if [ "$PROBLEMAS" = 0 ]; then info "Restauración terminada y verificada."; else aviso "Restauración terminada con diferencias (ver arriba)."; exit 2; fi

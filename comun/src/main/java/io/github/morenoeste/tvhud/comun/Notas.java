@@ -21,22 +21,34 @@ public final class Notas {
         return dir == null ? null : new File(dir, "notas.txt");
     }
 
+    public static final String SIN_NOTAS = "Sin notas todavía. Súbelas desde el PC con scripts/subir-contenido.";
+
     public static List<String> leer(Context ctx) {
-        List<String> notas = new ArrayList<>();
+        List<String> lineas = new ArrayList<>();
         File f = archivo(ctx);
         if (f != null && f.isFile()) {
             try {
-                for (String linea : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
-                    String l = linea.trim();
-                    if (!l.isEmpty() && !l.startsWith("#")) notas.add(l);
-                }
+                lineas = Files.readAllLines(f.toPath(), StandardCharsets.UTF_8);
             } catch (Exception e) {
-                Registro.error(ctx, "Notas: no se pudieron leer", e);
+                // Archivo guardado en otra codificación (p. ej. Bloc de notas en ANSI): se lee como Latin-1.
+                try {
+                    lineas = Files.readAllLines(f.toPath(), StandardCharsets.ISO_8859_1);
+                } catch (Exception e2) {
+                    Registro.error(ctx, "Notas: no se pudieron leer", e2);
+                }
             }
         }
-        if (notas.isEmpty()) {
-            notas.add("Sin notas todavía. Súbelas desde el PC con scripts/subir-contenido.");
+        return parsear(lineas);
+    }
+
+    /** Una nota por línea; ignora vacías, comentarios (#) y la marca BOM de Windows. */
+    public static List<String> parsear(List<String> lineas) {
+        List<String> notas = new ArrayList<>();
+        for (String linea : lineas) {
+            String l = linea.replace("\uFEFF", "").trim();
+            if (!l.isEmpty() && !l.startsWith("#")) notas.add(l);
         }
+        if (notas.isEmpty()) notas.add(SIN_NOTAS);
         return notas;
     }
 }

@@ -13,7 +13,6 @@ EST="$(respaldo_inicial)/estado.txt"
 LOG="$RESPALDOS/instalacion-$(date +%Y%m%d-%H%M%S).log"
 exec > >(tee -a "$LOG") 2>&1
 
-DIR_APKS="$(cd "$(dirname "$0")/.." && pwd)/apks"
 mkdir -p "$DIR_APKS"
 for apk in "${APKS[@]}"; do
   if [ ! -f "$DIR_APKS/$apk" ]; then
@@ -28,6 +27,13 @@ for i in 0 1 2; do
   a install -r "$DIR_APKS/${APKS[$i]}" || fallo "Falló la instalación de ${APKS[$i]}"
   echo "instalado_${PAQUETES[$i]}=si" >> "$EST"
 done
+
+info "Permisos de \"Continuar viendo\" (uso de apps y sesiones multimedia)…"
+sh_tv appops set io.github.morenoeste.tvhud.inicio GET_USAGE_STATS allow || aviso "No se pudo dar acceso al uso."
+sh_tv cmd notification allow_listener "$OYENTE_MEDIOS" || aviso "No se pudo habilitar el acceso a multimedia."
+sh_tv pm grant io.github.morenoeste.tvhud.inicio com.android.providers.tv.permission.READ_EPG_DATA >/dev/null 2>&1 \
+  || info "Watch Next: el sistema no concede READ_EPG_DATA (normal); se usan multimedia y apps recientes."
+echo "permisos_continuar=si" >> "$EST"
 
 info "Poniendo Inicio HUD como pantalla de inicio…"
 if ! sh_tv cmd package set-home-activity "$INICIO_COMPONENTE" | grep -qi success; then

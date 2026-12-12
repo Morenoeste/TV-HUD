@@ -16,14 +16,9 @@ import java.util.Locale;
 public final class Hud {
     public static final Locale ES = new Locale("es", "CO");
 
+    /** Rojo y azul fijos (marca del proyecto); el resto de colores sale del tema activo. */
     public static final int ROJO = Color.parseColor("#E23636");
     public static final int AZUL = Color.parseColor("#2B6CFF");
-    public static final int CIAN = Color.parseColor("#7FE3FF");
-    public static final int TEXTO = Color.parseColor("#F4F7FF");
-    public static final int TEXTO_SUAVE = Color.parseColor("#B9C4DC");
-    public static final int CRISTAL = Color.argb(70, 20, 30, 60);
-    public static final int CRISTAL_FOCO = Color.argb(140, 43, 108, 255);
-    public static final int BORDE = Color.argb(90, 255, 255, 255);
 
     private Hud() {}
 
@@ -34,13 +29,14 @@ public final class Hud {
 
     /** Panel de cristal: fondo translúcido, borde fino y esquinas redondeadas. */
     public static GradientDrawable panel(Context c) {
-        return panel(c, CRISTAL, BORDE, 1);
+        Tema t = Tema.actual();
+        return panel(c, t.panel, t.panelBorde, t.panelBordeDp);
     }
 
     public static GradientDrawable panel(Context c, int relleno, int borde, int grosorDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(relleno);
-        g.setCornerRadius(dp(c, 18));
+        g.setCornerRadius(dp(c, Tema.actual().comic ? 6 : 18));
         g.setStroke(dp(c, grosorDp), borde);
         return g;
     }
@@ -48,20 +44,33 @@ public final class Hud {
     /** Fondo de baldosa con estado de foco (para el control remoto). */
     public static StateListDrawable baldosa(Context c) {
         StateListDrawable s = new StateListDrawable();
-        s.addState(new int[]{android.R.attr.state_focused}, panel(c, CRISTAL_FOCO, ROJO, 3));
-        s.addState(new int[]{android.R.attr.state_pressed}, panel(c, CRISTAL_FOCO, ROJO, 3));
+        Tema t = Tema.actual();
+        s.addState(new int[]{android.R.attr.state_focused}, panel(c, t.foco, t.focoBorde, t.focoBordeDp));
+        s.addState(new int[]{android.R.attr.state_pressed}, panel(c, t.foco, t.focoBorde, t.focoBordeDp));
         s.addState(new int[]{}, panel(c));
         return s;
     }
 
+    /** Texto con un color de rol del tema: usa Tema.actual().texto, .textoSuave, .acento… */
     public static TextView texto(Context c, float sp, int color, boolean negrita) {
         TextView t = new TextView(c);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setShadowLayer(8f, 0f, 2f, Color.argb(160, 0, 0, 0));
-        if (negrita) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        if (Tema.actual().comic) {
+            t.setTypeface(Typeface.create(negrita ? "sans-serif-condensed" : "sans-serif", negrita ? Typeface.BOLD_ITALIC : Typeface.NORMAL));
+            t.setShadowLayer(0.01f, 3f, 3f, Color.BLACK); // sombra dura de cómic
+        } else if (negrita) t.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         else t.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         return t;
+    }
+
+    /** Texto que cambia de color al recibir foco su contenedor (amarillo cómic → negro). */
+    public static android.content.res.ColorStateList colorTextoBaldosa() {
+        Tema t = Tema.actual();
+        return new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_focused}, {}},
+                new int[]{t.textoEnFoco(), t.texto});
     }
 
     public static String hora(Date d) {

@@ -1,7 +1,9 @@
 package io.github.morenoeste.tvhud.comun;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.Rect;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -21,7 +23,9 @@ import java.util.Random;
  */
 public class FondoClimaView extends View {
 
-    private static final long CUADRO_MS = 33; // ~30 fps, suficiente para un TV
+    /** Cuadros por segundo: 0 = estático (se redibuja solo cada minuto o al cambiar el clima). */
+    private int fps = 20;
+    private static final long REDIBUJO_ESTATICO_MS = 60_000;
 
     private Clima.Escena escena = Clima.Escena.NUBLADO;
     private boolean deDia = true;
@@ -45,6 +49,9 @@ public class FondoClimaView extends View {
     private final Path telarana = new Path();
 
     private long ultimoCuadro = 0;
+    private Bitmap capa;
+    private final Rect destinoCapa = new Rect();
+    private final Paint pCapa = new Paint(Paint.FILTER_BITMAP_FLAG);
     private long finRayo = 0;
     private long proximoRayo = 0;
 
@@ -59,7 +66,6 @@ public class FondoClimaView extends View {
         pRed.setColor(Color.argb(38, 255, 255, 255));
         pHud.setColor(Color.argb(10, 127, 227, 255));
         pRayo.setColor(Color.WHITE);
-        setLayerType(LAYER_TYPE_HARDWARE, null);
     }
 
     public void setClima(Clima.Datos d) {
@@ -74,11 +80,32 @@ public class FondoClimaView extends View {
         }
     }
 
-    /** Permite congelar la animación (p. ej. en el protector con poca energía). */
+    /** Detiene del todo el dibujo periódico (app en segundo plano). */
     public void setAnimar(boolean animar) {
         this.animar = animar;
+        removeCallbacks(redibujo);
+        if (animar) invalidate();
+    }
+
+    /** Fija la animación: 20 fps con uso, pocos o 0 (estático) en reposo para bajar la CPU. */
+    public void setFps(int fps) {
+        if (this.fps == fps) return;
+        this.fps = Math.max(0, fps);
+        ultimoCuadro = 0;
+        removeCallbacks(redibujo);
         invalidate();
     }
+
+    public int getFps() { return fps; }
+
+    /** Vuelve a pintar las capas fijas (tras cambiar de tema). */
+    public void refrescarTema() {
+        prepararPinturas();
+        prepararCapa();
+        invalidate();
+    }
+
+    private final Runnable redibujo = this::invalidate;
 
     private static boolean esHoraDeDia() {
         int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
@@ -91,6 +118,55 @@ public class FondoClimaView extends View {
         prepararPinturas();
         prepararParticulas();
         prepararTelarana(w, h);
+        prepararCapa();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        removeCallbacks(redibujo);
+        super.onDetachedFromWindow();
+    }
+
+    /**
+     * Viñeta, telaraña, líneas de HUD y (tema cómic) trama de puntos se pintan una sola vez
+     * en un mapa de bits a media resolución; cada cuadro solo lo copia (menos CPU).
+     */
+    private void prepararCapa() {
+        int w = getWidth(), h = getHeight();
+        if (w == 0 || h == 0) return;
+        int cw = Math.max(1, w / 2), ch = Math.max(1, h / 2);
+        if (capa == null || capa.getWidth() != cw || capa.getHeight() != ch) {
+            capa = Bitmap.createBitmap(cw, ch, Bitmap.Config.ARGB_8888);
+        }
+        capa.eraseColor(Color.TRANSPARENT);
+        Canvas cc = new Canvas(capa);
+        cc.scale(0.5f, 0.5f);
+        Tema t = Tema.actual();
+        if (t.comic) {
+            Paint tinte = new Paint();
+            tinte.setColor(Color.argb(70, 200, 20, 30));
+            cc.drawRect(0, 0, w, h, tinte);
+            Paint punto = new Paint(Paint.ANTI_ALIAS_FLAG);
+            punto.setColor(Color.argb(46, 0, 0, 0));
+            float paso = Hud.dp(getContext(), 9);
+            for (float y = 0, fila = 0; y < h; y += paso, fila++) {
+                for (float x = (fila % 2) * paso / 2f; x < w; x += paso) {
+                    // Puntos más grandes hacia abajo a la derecha, como trama de imprenta.
+                    float r = paso * 0.12f + paso * 0.22f * ((x / w + y / h) / 2f);
+                    cc.drawCircle(x, y, r, punto);
+                }
+            }
+            pRed.setColor(Color.argb(150, 10, 10, 10));
+            pRed.setStrokeWidth(Hud.dp(getContext(), 2.2f));
+        } else {
+            cc.drawRect(0, 0, w, h, pVineta);
+            pRed.setColor(Color.argb(46, 255, 255, 255));
+            pRed.setStrokeWidth(Hud.dp(getContext(), 1.2f));
+            int paso = Hud.dp(getContext(), 4);
+            for (int y = 0; y < h; y += paso * 2) cc.drawRect(0, y, w, y + 1, pHud);
+        }
+        cc.drawPath(telarana, pRed);
+        destinoCapa.set(0, 0, w, h);
     }
 
     private void prepararPinturas() {
@@ -142,9 +218,9 @@ public class FondoClimaView extends View {
         if (w == 0 || h == 0) return;
         int nGotas;
         switch (escena) {
-            case LLOVIZNA: nGotas = 70; break;
-            case LLUVIA: nGotas = 170; break;
-            case TORMENTA: nGotas = 240; break;
+            case LLOVIZNA: nGotas = 50; break;
+            case LLUVIA: nGotas = 110; break;
+            case TORMENTA: nGotas = 150; break;
             default: nGotas = 0;
         }
         gotas = new float[nGotas * 4];
@@ -154,7 +230,7 @@ public class FondoClimaView extends View {
             gotas[i * 4 + 2] = h * (escena == Clima.Escena.LLOVIZNA ? 0.5f : 0.9f) * (0.7f + azar.nextFloat() * 0.6f);
             gotas[i * 4 + 3] = Hud.dp(getContext(), escena == Clima.Escena.LLOVIZNA ? 8 : 18) * (0.6f + azar.nextFloat());
         }
-        int nEstrellas = (!deDia && (escena == Clima.Escena.DESPEJADO || escena == Clima.Escena.NUBLADO)) ? 120 : 0;
+        int nEstrellas = (!deDia && (escena == Clima.Escena.DESPEJADO || escena == Clima.Escena.NUBLADO)) ? 90 : 0;
         estrellas = new float[nEstrellas * 4];
         for (int i = 0; i < nEstrellas; i++) {
             estrellas[i * 4] = azar.nextFloat() * w;
@@ -240,7 +316,7 @@ public class FondoClimaView extends View {
             float largo = gotas[i + 3];
             c.drawLine(gotas[i], gotas[i + 1], gotas[i] + largo * 0.12f, gotas[i + 1] + largo, pLluvia);
         }
-        if (escena == Clima.Escena.TORMENTA && animar) {
+        if (escena == Clima.Escena.TORMENTA && animar && fps > 0) {
             if (ahora > proximoRayo) {
                 finRayo = ahora + 120 + azar.nextInt(120);
                 proximoRayo = ahora + 6000 + azar.nextInt(9000);
@@ -251,12 +327,13 @@ public class FondoClimaView extends View {
             }
         }
 
-        c.drawRect(0, 0, w, h, pVineta);
-        c.drawPath(telarana, pRed);
-        int paso = Hud.dp(getContext(), 4);
-        for (int y = 0; y < h; y += paso * 2) c.drawRect(0, y, w, y + 1, pHud);
+        if (capa != null) c.drawBitmap(capa, null, destinoCapa, pCapa);
 
-        if (animar) postInvalidateDelayed(CUADRO_MS);
+        if (animar) {
+            removeCallbacks(redibujo);
+            if (fps > 0) postDelayed(redibujo, 1000L / fps);
+            else postDelayed(redibujo, REDIBUJO_ESTATICO_MS);
+        }
     }
 
     private void dibujarNube(Canvas c, float x, float y, float ancho) {
