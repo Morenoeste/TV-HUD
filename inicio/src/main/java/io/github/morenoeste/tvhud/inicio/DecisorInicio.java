@@ -9,7 +9,7 @@ final class DecisorInicio {
     /** Tras abrir "Inicio original" desde el HUD, se respeta el inicio de Google TV este tiempo. */
     static final long GRACIA_ORIGINAL_MS = 30 * 60_000L;
     /** Evita lanzar el HUD dos veces seguidas por eventos repetidos. */
-    static final long ANTIRREBOTE_MS = 1_500L;
+    static final long ANTIRREBOTE_MS = 600L;
 
     /**
      * @param paquete      paquete de la ventana que pasó a primer plano

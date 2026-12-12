@@ -242,6 +242,8 @@ if command -v pwsh >/dev/null; then
   tecla KEYCODE_HOME; sleep 4
   [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción B: Inicio abre Inicio HUD" || mal "Opción B: Inicio no abre el HUD"
   captura "13-opcion-b-inicio"
+  SH input keyevent KEYCODE_HOME; sleep 0.5; SH input keyevent KEYCODE_HOME; sleep 4
+  [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción B: Inicio pulsado dos veces seguidas deja el HUD" || mal "Opción B: con dos pulsaciones rápidas queda el inicio de fábrica"
   SH am start -a android.settings.SETTINGS >/dev/null 2>&1; sleep 3; tecla KEYCODE_HOME; sleep 4
   [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción B: desde Ajustes, Inicio vuelve al HUD" || mal "Opción B: desde Ajustes, Inicio no vuelve al HUD"
   A logcat -d | grep -E "Botón Inicio → Inicio HUD" | tail -2 | sed 's/^/    /' >> "$RES" || true

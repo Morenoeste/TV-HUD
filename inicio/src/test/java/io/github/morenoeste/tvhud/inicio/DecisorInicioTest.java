@@ -31,7 +31,7 @@ public class DecisorInicioTest {
     }
 
     @Test public void antirrebote() {
-        assertFalse(DecisorInicio.abrirHud("com.google.android.apps.tv.launcherx", INICIOS, PROPIO, 0, 99_000, 100_000));
-        assertTrue(DecisorInicio.abrirHud("com.google.android.apps.tv.launcherx", INICIOS, PROPIO, 0, 98_000, 100_000));
+        assertFalse(DecisorInicio.abrirHud("com.google.android.apps.tv.launcherx", INICIOS, PROPIO, 0, 99_700, 100_000));
+        assertTrue(DecisorInicio.abrirHud("com.google.android.apps.tv.launcherx", INICIOS, PROPIO, 0, 99_000, 100_000));
     }
 }

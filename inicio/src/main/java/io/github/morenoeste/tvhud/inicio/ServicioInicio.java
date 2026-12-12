@@ -10,6 +10,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
@@ -34,6 +36,10 @@ public class ServicioInicio extends AccessibilityService {
 
     private final Set<String> inicios = new HashSet<>();
     private long ultimoLanzamiento = 0;
+    private String ultimoPaquete = null;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    /** Si un evento cayó dentro del antirrebote (Inicio pulsado dos veces seguidas), se revisa al terminar. */
+    private final Runnable revisar = () -> evaluar("revisión tras pulsación rápida");
 
     private final BroadcastReceiver cambiosApps = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { cargarInicios(); }
@@ -87,10 +93,20 @@ public class ServicioInicio extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent e) {
         if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || e.getPackageName() == null) return;
+        ultimoPaquete = e.getPackageName().toString();
+        evaluar("apareció " + ultimoPaquete);
+    }
+
+    private void evaluar(String motivo) {
+        h.removeCallbacks(revisar);
         SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
-        if (DecisorInicio.abrirHud(e.getPackageName().toString(), inicios, getPackageName(),
-                sp.getLong(ORIGINAL_HASTA, 0), ultimoLanzamiento, ahora())) {
-            abrirHud("apareció " + e.getPackageName());
+        long hasta = sp.getLong(ORIGINAL_HASTA, 0);
+        long t = ahora();
+        if (DecisorInicio.abrirHud(ultimoPaquete, inicios, getPackageName(), hasta, ultimoLanzamiento, t)) {
+            abrirHud(motivo);
+        } else if (ultimoPaquete != null && inicios.contains(ultimoPaquete) && t >= hasta) {
+            // Solo lo frenó el antirrebote: se vuelve a mirar cuando termine.
+            h.postDelayed(revisar, DecisorInicio.ANTIRREBOTE_MS - (t - ultimoLanzamiento) + 50);
         }
     }
 
@@ -116,6 +132,7 @@ public class ServicioInicio extends AccessibilityService {
 
     private void abrirHud(String motivo) {
         ultimoLanzamiento = ahora();
+        ultimoPaquete = getPackageName(); // el HUD pasa al frente
         try {
             Intent i = new Intent(this, InicioActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
@@ -130,6 +147,7 @@ public class ServicioInicio extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        h.removeCallbacksAndMessages(null);
         try { unregisterReceiver(cambiosApps); } catch (Exception ignorado) { }
         super.onDestroy();
     }
