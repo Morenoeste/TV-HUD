@@ -245,7 +245,7 @@ if command -v pwsh >/dev/null; then
   SH am start -a android.settings.SETTINGS >/dev/null 2>&1; sleep 3; tecla KEYCODE_HOME; sleep 4
   [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción B: desde Ajustes, Inicio vuelve al HUD" || mal "Opción B: desde Ajustes, Inicio no vuelve al HUD"
   A logcat -d | grep -E "Botón Inicio → Inicio HUD" | tail -2 | sed 's/^/    /' >> "$RES" || true
-  sleep 15; CB="$(medir_cpu io.github.morenoeste.tvhud.inicio 30)"
+  sleep 50; CB="$(medir_cpu io.github.morenoeste.tvhud.inicio 30)"  # reposo = 45 s sin teclas, como en la sección 3
   nota "Inicio HUD con el servicio activo, en reposo (30 s): ${CB} %"
   if [ "$CB" != NA ] && awk -v c="$CB" 'BEGIN{exit !(c <= 5)}'; then ok "CPU con opción B ${CB} % ≤ 5 %"; else mal "CPU con opción B ${CB} % > 5 %"; fi
   sin_cierres "opción B"
