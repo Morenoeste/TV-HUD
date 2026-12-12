@@ -28,7 +28,7 @@ import java.util.Set;
 import io.github.morenoeste.tvhud.comun.Registro;
 
 /**
- * Fila "Continuar viendo": las últimas 5 actividades de todas las apps, combinando tres fuentes
+ * Fila "Continuar viendo": las últimas 10 actividades de todas las apps, combinando tres fuentes
  * que un launcher de terceros SÍ puede leer sin root:
  * <ol>
  *   <li><b>Sesiones multimedia</b> (MediaSession) de lo que suena o está en pausa: Spotify, YouTube,
@@ -71,7 +71,8 @@ public final class ContinuarViendo {
         public boolean usoPermitido, mediosPermitidos, watchNextLegible;
     }
 
-    public static final int MAXIMO = 5;
+    /** Hasta 10 tarjetas en una cinta con desplazamiento lateral (antes 5). */
+    public static final int MAXIMO = 10;
     private static final long VENTANA_RECIENTES = 14L * 24 * 3600 * 1000;
 
     private ContinuarViendo() {}

@@ -32,6 +32,16 @@ public class ContinuarViendoTest {
         assertEquals(Arrays.asList("plex", "prime", "spotify", "disney", "max"), paquetes(r));
     }
 
+    @Test public void cintaAdmiteHastaDiez() {
+        List<Entrada> rec = new ArrayList<>();
+        for (int i = 0; i < 14; i++) rec.add(e("app" + i, null, 100 + i, Origen.RECIENTE));
+        List<Entrada> r = ContinuarViendo.combinar(null, null, rec, null, ContinuarViendo.MAXIMO);
+        assertEquals(10, ContinuarViendo.MAXIMO);
+        assertEquals(10, r.size());
+        assertEquals("app13", r.get(0).paquete);
+        assertEquals("app4", r.get(9).paquete);
+    }
+
     @Test public void unaEntradaPorAppYMultimediaConTitulo() {
         List<Entrada> medios = Collections.singletonList(e("spotify", "Canción", 5000, Origen.MEDIO));
         List<Entrada> rec = Arrays.asList(e("spotify", null, 4000, Origen.RECIENTE), e("netflix", null, 4500, Origen.RECIENTE));

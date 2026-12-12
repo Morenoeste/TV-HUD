@@ -24,6 +24,7 @@ Formato: fecha · dónde · qué pasó · estado.
 | 2026-12-12 | Simulación 2 · interfaz | Nubes opacas tapaban la hora y el clima; en rojo cómic el texto de la baldosa enfocada se veía doble (sombra negra sobre amarillo); al enfocar Favoritas se ocultaba el título "Continuar viendo"; foco cian poco legible en ¿Qué ver?; "Buenos días" a las 3 a. m. | Corregido: nubes suaves pre-renderizadas, sin sombra en baldosas cómic, desplazamiento al inicio en las dos primeras filas, foco azul y panel más denso, "Buenas noches" antes de las 5. |
 | 2026-12-12 | Simulación 3 · subir-contenido | En Android 11 la app crea su carpeta en `Android/data`, pero adb no la ve (`ls` falla), así que no se podía copiar. | Plan B: `run-as` escribe en la memoria interna de la app (APK de depuración); las apps leen de ambas carpetas. Simulación 4: funciona con bash y PowerShell. |
 | 2026-12-12 | Simulación 4 | **Todas las verificaciones pasan** (instalación, interfaz, temas, ¿Qué ver?, protector real, CPU, restauración verificada con bash y PowerShell). CPU: inicio en reposo 0,10–0,13 %, protector 3,6 % con páginas. | — |
+| 2026-12-12 | Continuar viendo | Ajuste pedido: de 4-5 a hasta 10 tarjetas, en cinta con desplazamiento lateral (como la del TV). | Hecho (`ContinuarViendo.MAXIMO = 10`, `HorizontalScrollView`); prueba unitaria y paso de simulación. |
 | 2026-12-12 | Interfaz | Las nubes tenían bordes rectos (círculos recortados por el borde del sprite). | Corregido. |
 
 ## "Continuar viendo": qué se puede y qué no (sin root)

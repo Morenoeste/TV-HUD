@@ -72,6 +72,10 @@ titulo "2. Inicio HUD"
 # Generar algo de historial para "Continuar viendo": abrir ¿Qué ver? y Ajustes y volver.
 SH monkey -p io.github.morenoeste.tvhud.quever -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4
 SH am start -a android.settings.SETTINGS >/dev/null; sleep 4
+# Más historial para llenar la cinta: abrir varias apps instaladas del emulador.
+for paq in $(SH cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER | grep / | cut -d/ -f1 | grep -v tvhud | sort -u | head -12); do
+  SH monkey -p "$paq" -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 3
+done
 tecla KEYCODE_HOME; sleep 8
 for t in "CONTINUAR VIENDO" "FAVORITAS" "Tema: Cristal claro" "NOTAS" "LA CEJA"; do
   tiene_texto "$t" && ok "Se ve: $t" || mal "No aparece: $t"
@@ -80,6 +84,16 @@ ui > "$OUT/ui-inicio.xml"
 grep -q 'text="¿Qué ver?"' "$OUT/ui-inicio.xml" && ok "Continuar viendo / favoritas muestran ¿Qué ver?" || nota "¿Qué ver? no aparece en pantalla"
 grep -q 'Falta permiso' "$OUT/ui-inicio.xml" && mal "La fila dice que faltan permisos" || ok "La fila no pide permisos (concedidos por instalar)"
 captura "01-inicio-cristal"
+TARJ="$(A logcat -d -s TV-HUD:I | grep 'Continuar viendo:' | tail -1 | grep -oE '[0-9]+ tarjetas' | grep -oE '[0-9]+')"; TARJ="${TARJ:-0}"
+nota "Tarjetas en la cinta Continuar viendo (según la jerarquía de vistas): $TARJ"
+if [ "$TARJ" -gt 5 ] && [ "$TARJ" -le 10 ]; then ok "La cinta muestra más de 5 y como máximo 10 ($TARJ)"
+elif [ "$TARJ" -le 10 ]; then nota "La cinta muestra $TARJ (el emulador tiene pocas apps usadas)"; else mal "La cinta tiene más de 10 tarjetas ($TARJ)"; fi
+# Desplazamiento lateral: subir a la cinta e ir a la derecha hasta el final.
+tecla KEYCODE_DPAD_UP KEYCODE_DPAD_UP
+for i in $(seq 1 10); do SH input keyevent KEYCODE_DPAD_RIGHT; sleep 0.3; done; sleep 1
+captura "01b-cinta-desplazada"
+ui | grep -q 'focused="true"' && ok "La cinta conserva el foco al desplazarse a la derecha" || mal "Se perdió el foco en la cinta"
+tecla KEYCODE_BACK; sleep 1
 # Recorrer toda la rejilla con el control (busca cierres o focos perdidos).
 tecla KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN
 captura "02-inicio-desplazado"

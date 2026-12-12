@@ -5,7 +5,7 @@ Pensado para un TCL de 55" con Google TV (Android TV 11) en `192.168.1.3`.
 
 | App | Paquete | Qué hace |
 |---|---|---|
-| **Inicio HUD** | `io.github.morenoeste.tvhud.inicio` | Pantalla de inicio: hora, fecha, clima de **La Ceja (Antioquia)** con fondo según el clima (sol, nubes, niebla, llovizna, lluvia, tormenta, noche estrellada), fila **Continuar viendo** (últimas 5 actividades), favoritas, todas las apps, notas, **selector de tema** (cristal claro / rojo cómic) y acceso al inicio original. |
+| **Inicio HUD** | `io.github.morenoeste.tvhud.inicio` | Pantalla de inicio: hora, fecha, clima de **La Ceja (Antioquia)** con fondo según el clima (sol, nubes, niebla, llovizna, lluvia, tormenta, noche estrellada), fila **Continuar viendo** (hasta 10, desplazamiento lateral), favoritas, todas las apps, notas, **selector de tema** (cristal claro / rojo cómic) y acceso al inicio original. |
 | **¿Qué ver?** | `io.github.morenoeste.tvhud.quever` | Pregunta con quién, cuánto tiempo y qué ánimo; recomienda 3 títulos de un catálogo local (`quever/src/main/assets/catalogo.json`, solo texto) y los busca en Google TV. |
 | **Protector HUD** | `io.github.morenoeste.tvhud.protector` | Protector de pantalla (DreamService): reloj, clima, notas y páginas de cómic con paneo lento. Las páginas se suben desde el PC. |
 
@@ -55,7 +55,7 @@ En reposo (45 s sin tocar el control) el fondo queda quieto y solo se redibuja e
 
 ## Pruebas y simulación
 
-- `./gradlew testDebugUnitTest`: 20 pruebas unitarias (clima, notas, temas, Continuar viendo, recomendador y catálogo).
+- `./gradlew testDebugUnitTest`: 21 pruebas unitarias (clima, notas, temas, Continuar viendo, recomendador y catálogo).
 - GitHub Actions corre `scripts/simular-emulador.sh` en un emulador Android TV 11: respaldo → instalar → interfaz → CPU → ¿Qué ver? → protector → restaurar (bash y PowerShell). Capturas en la versión [`simulacion`](https://github.com/Morenoeste/TV-HUD/releases/tag/simulacion).
 - Guía corta: `docs/GUIA-INSTALACION.md`.
 

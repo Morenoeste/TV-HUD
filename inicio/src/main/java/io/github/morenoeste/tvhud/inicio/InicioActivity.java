@@ -23,6 +23,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -88,7 +89,8 @@ public class InicioActivity extends Activity {
     private FondoClimaView fondo;
     private ScrollView scroll;
     private TextView tHora, tFecha, tSaludo, tTemp, tDesc, tResumen, tNota, tAvisoContinuar;
-    private GridLayout gContinuar, gFavoritas, gApps;
+    private LinearLayout gContinuar; // cinta horizontal dentro de un HorizontalScrollView
+    private GridLayout gFavoritas, gApps;
     private List<String> notas = new ArrayList<>();
     private int indiceNota = 0;
     private BroadcastReceiver receptorPaquetes;
@@ -200,7 +202,7 @@ public class InicioActivity extends Activity {
     }
 
     private void enfocarPrimero() {
-        for (GridLayout g : new GridLayout[]{gContinuar, gFavoritas}) {
+        for (ViewGroup g : new ViewGroup[]{gContinuar, gFavoritas}) {
             if (g != null && g.getChildCount() > 0) {
                 g.getChildAt(0).requestFocus();
                 return;
@@ -273,8 +275,22 @@ public class InicioActivity extends Activity {
         col.addView(scroll, lpScroll);
 
         cuerpo.addView(titulo("CONTINUAR VIENDO"));
-        gContinuar = rejilla(ContinuarViendo.MAXIMO);
-        cuerpo.addView(gContinuar);
+        // Cinta lateral (como la del TV): caben hasta 10 tarjetas y se desplaza con ← →.
+        HorizontalScrollView cinta = new HorizontalScrollView(this);
+        cinta.setHorizontalScrollBarEnabled(false);
+        cinta.setClipChildren(false);
+        cinta.setClipToPadding(false);
+        cinta.setSmoothScrollingEnabled(true);
+        cinta.setFadingEdgeLength(Hud.dp(this, 36));
+        cinta.setHorizontalFadingEdgeEnabled(true);
+        gContinuar = new LinearLayout(this);
+        gContinuar.setOrientation(LinearLayout.HORIZONTAL);
+        gContinuar.setClipChildren(false);
+        gContinuar.setClipToPadding(false);
+        int margenCinta = Hud.dp(this, 8); // que la tarjeta ampliada no se recorte en los extremos
+        gContinuar.setPadding(margenCinta, 0, margenCinta, 0);
+        cinta.addView(gContinuar);
+        cuerpo.addView(cinta, new LinearLayout.LayoutParams(-1, -2));
         tAvisoContinuar = Hud.texto(this, 13, t.textoSuave, false);
         tAvisoContinuar.setPadding(Hud.dp(this, 6), 0, 0, 0);
         tAvisoContinuar.setVisibility(View.GONE);
@@ -556,6 +572,7 @@ public class InicioActivity extends Activity {
             v.setTag("continuar:" + e.paquete);
             gContinuar.addView(v);
         }
+        android.util.Log.i("TV-HUD", "Continuar viendo: " + gContinuar.getChildCount() + " tarjetas");
         List<String> faltan = new ArrayList<>();
         if (!est.usoPermitido) faltan.add("acceso al uso");
         if (!est.mediosPermitidos) faltan.add("acceso a notificaciones (multimedia)");
