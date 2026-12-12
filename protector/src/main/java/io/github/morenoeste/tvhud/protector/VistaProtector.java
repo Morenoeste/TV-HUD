@@ -36,7 +36,8 @@ import io.github.morenoeste.tvhud.comun.Tema;
  */
 public class VistaProtector extends FrameLayout {
 
-    private static final long CADA_PAGINA = 25_000;
+    /** 40 s por portada: da tiempo a leer las tarjetas y cada cambio (decodificar + fundido) cuesta CPU. */
+    private static final long CADA_PAGINA = 40_000;
     /**
      * Fondo del protector quieto (se redibuja cada minuto): con 4-6 fps el emulador marcó 5-38 %
      * de CPU. Lo que se mueve es la página de cómic (cada 25 s) y el HUD (anti-quemado, cada minuto).
@@ -52,6 +53,7 @@ public class VistaProtector extends FrameLayout {
     private final TextView tHora, tFecha, tTemp, tDesc, tNota, tPagina;
     private final TextView cAtras, cPausa, cAdelante, tTitulo;
     private final LinearLayout pilaTarjetas;
+    private final TextView[] tarjetas = new TextView[Resumenes.MAX_TARJETAS];
     private java.util.Map<Integer, Resumenes.Ficha> fichas = new java.util.HashMap<>();
     private boolean pausado = false;
     private final ImageView[] paginas = new ImageView[2];
@@ -197,6 +199,19 @@ public class VistaProtector extends FrameLayout {
         pilaTarjetas = new LinearLayout(c);
         pilaTarjetas.setOrientation(LinearLayout.VERTICAL);
         der.addView(pilaTarjetas, new LinearLayout.LayoutParams(-1, 0, 1f));
+        for (int i = 0; i < tarjetas.length; i++) {
+            TextView t = Hud.texto(c, 15, Tema.actual().texto, false);
+            t.setMaxLines(3);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setBackground(Hud.panel(c));
+            int pt = Hud.dp(c, 12);
+            t.setPadding(pt + Hud.dp(c, 4), pt, pt, pt);
+            t.setVisibility(GONE);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = Hud.dp(c, 8);
+            pilaTarjetas.addView(t, lp);
+            tarjetas[i] = t;
+        }
         pintarPausa();
     }
 
@@ -234,28 +249,17 @@ public class VistaProtector extends FrameLayout {
         } else {
             tTitulo.setText("#" + f.numero + (f.titulo.isEmpty() ? "" : "  \u00B7  " + f.titulo));
         }
-        pilaTarjetas.removeAllViews();
         List<String> lineas = f != null && !f.tarjetas.isEmpty() ? f.tarjetas
                 : java.util.Collections.singletonList("Sin resumen para esta portada. Escríbelo en portadas.txt (en el PC) y súbelo con subir-contenido.");
-        Context c = getContext();
-        int p = Hud.dp(c, 12);
-        for (int i = 0; i < lineas.size(); i++) {
-            TextView t = Hud.texto(c, 15, Tema.actual().texto, false);
-            t.setText(lineas.get(i));
-            t.setMaxLines(3);
-            t.setEllipsize(TextUtils.TruncateAt.END);
-            t.setBackground(Hud.panel(c));
-            t.setPadding(p + Hud.dp(c, 4), p, p, p);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.topMargin = Hud.dp(c, 8);
-            pilaTarjetas.addView(t, lp);
+        // Las tarjetas se crean una vez y se reutilizan: crear y medir vistas nuevas en cada portada
+        // llevó el protector real a 5,6 % de CPU en el emulador.
+        for (int i = 0; i < tarjetas.length; i++) {
+            if (i < lineas.size()) { tarjetas[i].setText(lineas.get(i)); tarjetas[i].setVisibility(VISIBLE); }
+            else tarjetas[i].setVisibility(GONE);
         }
-        // Una sola animación para toda la pila, en capa de hardware: la escalonada por tarjeta
-        // subió la CPU del protector a 5,1 % en el emulador.
         pilaTarjetas.animate().cancel();
         pilaTarjetas.setAlpha(0f);
-        pilaTarjetas.setTranslationY(Hud.dp(c, 10));
-        pilaTarjetas.animate().alpha(1f).translationY(0).setDuration(350).withLayer().start();
+        pilaTarjetas.animate().alpha(1f).setDuration(300).withLayer().start();
     }
 
     public void iniciar() {
@@ -306,7 +310,7 @@ public class VistaProtector extends FrameLayout {
         if (archivos.isEmpty()) {
             tPagina.setText("Sin portadas.\nSúbelas desde el PC con scripts/subir-contenido");
             tTitulo.setText("");
-            pilaTarjetas.removeAllViews();
+            for (TextView t : tarjetas) t.setVisibility(GONE);
             return;
         }
         indice = ((nuevo % archivos.size()) + archivos.size()) % archivos.size();

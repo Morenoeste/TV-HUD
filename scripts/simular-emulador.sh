@@ -159,7 +159,7 @@ contiene_texto "pleno vuelo la c" && ok "Tarjetas del resumen apiladas bajo los 
 contiene_texto "Pausa" && ok "Controles atrás / pausa / siguiente visibles" || mal "No aparecen los controles"
 sleep 20 # calentamiento (JIT/arranque) antes de medir
 CP="$(medir_cpu io.github.morenoeste.tvhud.protector 50)"
-nota "Protector (vista previa, 50 s, incluye 2 cambios de página): ${CP} %"
+nota "Protector (vista previa, 50 s, incluye 1-2 cambios de portada): ${CP} %"
 if [ "$CP" != NA ] && awk -v c="$CP" 'BEGIN{exit !(c <= 5)}'; then ok "CPU del protector ${CP} % ≤ 5 %"; else mal "CPU del protector ${CP} % > 5 %"; fi
 tecla KEYCODE_DPAD_UP; sleep 4
 captura "07-protector-rojo-comic"
