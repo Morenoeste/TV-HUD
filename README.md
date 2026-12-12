@@ -34,7 +34,7 @@ Si el botón Inicio del control sigue abriendo Google TV, usa `instalar.ps1 -Des
 ## Restaurar
 
 `scripts/restaurar.(ps1|sh)` usa el respaldo inicial para: reactivar el launcher de fábrica si se desactivó, volver a ponerlo como inicio, devolver los valores originales del protector de pantalla, desinstalar las 3 apps (solo esas) y comparar las apps de terceros con las del respaldo.
-La etiqueta git `restauracion-inicial` marca el estado del repo antes de este trabajo.
+La etiqueta git `restauracion-inicial` marca el estado del repo antes de este trabajo (commit `f5ef2a5`; si aún no está en GitHub: `git tag restauracion-inicial f5ef2a5 && git push origin restauracion-inicial`).
 
 ## Contenido privado (cómic, notas)
 
