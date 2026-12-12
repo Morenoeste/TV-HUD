@@ -5,7 +5,7 @@ Pensado para un TCL de 55" con Google TV (Android TV 11) en `192.168.1.3`.
 
 | App | Paquete | Qué hace |
 |---|---|---|
-| **Inicio HUD** | `io.github.morenoeste.tvhud.inicio` | Pantalla de inicio: hora, fecha, clima de **La Ceja (Antioquia)** con fondo animado según el clima (sol, nubes, niebla, llovizna, lluvia, tormenta, noche estrellada), favoritas, todas las apps, notas rotativas y acceso al inicio original. |
+| **Inicio HUD** | `io.github.morenoeste.tvhud.inicio` | Pantalla de inicio: hora, fecha, clima de **La Ceja (Antioquia)** con fondo según el clima (sol, nubes, niebla, llovizna, lluvia, tormenta, noche estrellada), fila **Continuar viendo** (últimas 5 actividades), favoritas, todas las apps, notas, **selector de tema** (cristal claro / rojo cómic) y acceso al inicio original. |
 | **¿Qué ver?** | `io.github.morenoeste.tvhud.quever` | Pregunta con quién, cuánto tiempo y qué ánimo; recomienda 3 títulos de un catálogo local (`quever/src/main/assets/catalogo.json`, solo texto) y los busca en Google TV. |
 | **Protector HUD** | `io.github.morenoeste.tvhud.protector` | Protector de pantalla (DreamService): reloj, clima, notas y páginas de cómic con paneo lento. Las páginas se suben desde el PC. |
 
@@ -44,6 +44,20 @@ Ponlas en `~/TV-HUD-privado/comic/` (jpg/png/webp, orden alfabético) y las nota
 ## Compilar
 
 `./gradlew assembleDebug` (JDK 17 + Android SDK 34). La firma es una clave de depuración compartida: ver `firma/LEEME.md`.
+
+## Continuar viendo
+
+YouTube, Netflix, Max y Disney+ publican su "seguir viendo" solo para el launcher del sistema (Watch Next / Google TV, permiso de firma del sistema): **ningún launcher de terceros puede leerlo sin root**. Spotify tampoco lo publica. Inicio HUD combina lo que sí se puede leer: la **sesión multimedia** de lo que suena o está en pausa (título y artista, incluido Spotify) y las **apps usadas recientemente**; al abrir la tarjeta, cada app muestra su propio "seguir viendo". Detalle en `docs/ERRORES.md`.
+
+## CPU
+
+En reposo (45 s sin tocar el control) el fondo queda quieto y solo se redibuja el reloj cada minuto. Medido en el emulador Android TV 11 a 1080p: inicio en reposo 0,1 %, protector 3,6 % de un núcleo (con cambio de página cada 25 s).
+
+## Pruebas y simulación
+
+- `./gradlew testDebugUnitTest`: 20 pruebas unitarias (clima, notas, temas, Continuar viendo, recomendador y catálogo).
+- GitHub Actions corre `scripts/simular-emulador.sh` en un emulador Android TV 11: respaldo → instalar → interfaz → CPU → ¿Qué ver? → protector → restaurar (bash y PowerShell). Capturas en la versión [`simulacion`](https://github.com/Morenoeste/TV-HUD/releases/tag/simulacion).
+- Guía corta: `docs/GUIA-INSTALACION.md`.
 
 ## Errores y bitácora
 

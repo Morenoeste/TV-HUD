@@ -29,3 +29,16 @@ Sin conexión al TV ni instalación: todo se probó en la nube.
 4. **Pruebas unitarias** (JUnit, 20): clima (Open-Meteo y códigos WMO), notas, temas, combinación de "Continuar viendo" y recomendador (valida el catálogo y las 112 combinaciones de respuestas). Corren en la CI (`testDebugUnitTest`).
 5. **Simulación en emulador Android TV 11** (GitHub Actions, `scripts/simular-emulador.sh`): respaldo → instalar → interfaz con uiautomator y capturas → CPU en reposo → ¿Qué ver? → protector (vista previa y DreamService real) → restaurar verificado; luego el mismo ciclo con los scripts PowerShell. Capturas y resultados en la versión [`simulacion`](https://github.com/Morenoeste/TV-HUD/releases/tag/simulacion).
 6. Guía corta: `docs/GUIA-INSTALACION.md`.
+
+### Rondas de simulación (emulador Android TV 11, 1080p)
+| Ronda | Fallos | Qué se encontró |
+|---|---|---|
+| 1 | 16 | Pantalla de móvil en el emulador; `set-home-activity` no basta en Android TV; adb no puede crear carpetas en `Android/data`; `get-role-holders` no existe. |
+| 2 | 7 | `instalar.sh` se cortaba al final (pipefail); difusión a apps detenidas; protector 38 % de CPU; detalles visuales. |
+| 3 | 6 | adb no ve las carpetas de la app en Android 11; la prueba de "APLICACIONES" necesitaba desplazarse. |
+| 4 | 0 | Todo pasa: inicio en reposo 0,1 % y protector 3,6 % de CPU. |
+
+### Qué falta para instalar (espera autorización)
+1. Activar la depuración en el TV y aceptar la huella del PC.
+2. `respaldo` → `instalar` (probablemente con `-DesactivarLauncherOriginal`, como en el emulador) → `subir-contenido`.
+3. Subir la etiqueta `restauracion-inicial` desde el PC.

@@ -17,7 +17,14 @@ Formato: fecha · dónde · qué pasó · estado.
 | 2026-12-12 | Simulación 1 · instalar | `cmd package set-home-activity` responde "Success" pero Android TV **sigue abriendo su launcher** al pulsar Inicio. La verificación con `resolve-activity` no lo detectaba. | Corregido: `instalar` comprueba la actividad visible tras pulsar Inicio y, si no es Inicio HUD, propone `-DesactivarLauncherOriginal` (probado: así sí funciona y `restaurar` lo reactiva). |
 | 2026-12-12 | Simulación 1 · subir-contenido | Android 11 no deja a adb crear `/sdcard/Android/data/<app>/files` ("Permission denied"): no se subían notas ni cómic. | Corregido: las apps crean sus carpetas al recibir `ReceptorPreparar`; el script lo envía antes de copiar. |
 | 2026-12-12 | Simulación 1 · respaldo | `cmd role get-role-holders` no existe en Android 11. | Corregido: se guarda `dumpsys role`. |
-| 2026-12-12 | Simulación 1 · CPU | Protector a 6 fps: 4,87 % de un núcleo en el emulador (al límite). | Bajado a 4 fps; ver resultado de la simulación 2. |
+| 2026-12-12 | Simulación 1 · CPU | Protector a 6 fps: 4,87 % de un núcleo en un emulador de 320×640 (no representativo). | Ver simulación 2. |
+| 2026-12-12 | Simulación 2 · instalar.sh | Con `set -o pipefail`, `grep -m1` cortaba la tubería de `dumpsys` y `set -e` abortaba `instalar.sh` justo al final (la instalación sí quedaba hecha). | Corregido (`|| true` en la consulta). |
+| 2026-12-12 | Simulación 2 · subir-contenido | La difusión `ReceptorPreparar` no llega a apps recién instaladas que nunca se abrieron (estado "detenida"). | Corregido: `am broadcast -f 32` (incluye apps detenidas). |
+| 2026-12-12 | Simulación 2 · CPU | A 1080p: inicio en reposo 1,9–4,6 % (al límite) y protector a 4 fps **38 %**. Cada cuadro a pantalla completa cuesta ~2–4 % por fps en el emulador. | Corregido: reloj solo al cambiar de minuto, notas sin fundido en reposo, protector con fondo quieto y fundido corto de página. Simulación 3: inicio 0,1–1,3 %, protector 0,5 % (vista previa y DreamService real). |
+| 2026-12-12 | Simulación 2 · interfaz | Nubes opacas tapaban la hora y el clima; en rojo cómic el texto de la baldosa enfocada se veía doble (sombra negra sobre amarillo); al enfocar Favoritas se ocultaba el título "Continuar viendo"; foco cian poco legible en ¿Qué ver?; "Buenos días" a las 3 a. m. | Corregido: nubes suaves pre-renderizadas, sin sombra en baldosas cómic, desplazamiento al inicio en las dos primeras filas, foco azul y panel más denso, "Buenas noches" antes de las 5. |
+| 2026-12-12 | Simulación 3 · subir-contenido | En Android 11 la app crea su carpeta en `Android/data`, pero adb no la ve (`ls` falla), así que no se podía copiar. | Plan B: `run-as` escribe en la memoria interna de la app (APK de depuración); las apps leen de ambas carpetas. Simulación 4: funciona con bash y PowerShell. |
+| 2026-12-12 | Simulación 4 | **Todas las verificaciones pasan** (instalación, interfaz, temas, ¿Qué ver?, protector real, CPU, restauración verificada con bash y PowerShell). CPU: inicio en reposo 0,10–0,13 %, protector 3,6 % con páginas. | — |
+| 2026-12-12 | Interfaz | Las nubes tenían bordes rectos (círculos recortados por el borde del sprite). | Corregido. |
 
 ## "Continuar viendo": qué se puede y qué no (sin root)
 
@@ -32,6 +39,8 @@ Formato: fecha · dónde · qué pasó · estado.
 Alternativa propuesta (ya implementada): sesiones multimedia + apps recientes; al abrir la tarjeta, la app muestra su propio "seguir viendo" con el episodio exacto. Si se quiere la fila exacta del sistema, la baldosa **Inicio original** abre el launcher de Google TV.
 
 ## Riesgos conocidos (sin probar en el TV real)
+- **El emulador no es el TCL:** CPU, GPU, launcher (Google TV `launcherx` en vez de `tvlauncher`) y apps de streaming difieren. Repetir `traer-registros` tras instalar.
+- **Protector 3,6 % en el emulador:** dentro de la meta pero con poco margen; si en el TV pasa de 5 %, subir `CADA_PAGINA` (25 s) en `VistaProtector`.
 - **Botón Inicio en Google TV:** algunos Google TV siguen abriendo su launcher aunque haya otro inicio elegido. Solución reversible: `instalar -DesactivarLauncherOriginal`; `restaurar` lo reactiva.
 - **Modo ambiente de Google TV:** si el TV sigue mostrando su modo ambiente, revisar *Ajustes → Sistema → Modo ambiente / Protector de pantalla* y elegir "Protector HUD".
 - **"Protector ahora"** usa `com.android.systemui.Somnambulator`; si el fabricante lo quitó, abre los ajustes del protector.
