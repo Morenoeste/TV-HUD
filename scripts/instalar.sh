@@ -80,8 +80,10 @@ if [ "$MODO_FINAL" = ninguno ] && [ "$MODO" != a ]; then
   sh_tv settings put secure enabled_accessibility_services "${LISTA:+$LISTA:}$SERVICIO_INICIO"
   sh_tv settings put secure accessibility_enabled 1
   echo "accesibilidad_puesta=si" >> "$EST"
-  sleep 3
-  if inicio_abre_hud && inicio_abre_hud; then MODO_FINAL=B
+  sleep 8 # el sistema tarda unos segundos en conectar el servicio
+  # Prueba como en el uso real: desde otra app (Ajustes), pulsar Inicio debe dejar el HUD al frente.
+  probar_b() { sh_tv am start -a android.settings.SETTINGS >/dev/null 2>&1; sleep 3; inicio_abre_hud; }
+  if probar_b && probar_b; then MODO_FINAL=B
   else
     aviso "Opción B tampoco abrió el HUD: quito el servicio y dejo el inicio de fábrica."
     if [ -z "$LISTA" ]; then sh_tv settings delete secure enabled_accessibility_services >/dev/null

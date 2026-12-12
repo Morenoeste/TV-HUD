@@ -73,8 +73,10 @@ try {
         ShTv settings put secure enabled_accessibility_services $nueva | Out-Null
         ShTv settings put secure accessibility_enabled 1 | Out-Null
         Anotar $Est 'accesibilidad_puesta=si'
-        Start-Sleep -Seconds 3
-        if ((InicioAbreHud) -and (InicioAbreHud)) { $modoFinal = 'B' }
+        Start-Sleep -Seconds 8  # el sistema tarda unos segundos en conectar el servicio
+        # Prueba como en el uso real: desde otra app (Ajustes), pulsar Inicio debe dejar el HUD al frente.
+        function ProbarB { ShTv am start -a android.settings.SETTINGS | Out-Null; Start-Sleep -Seconds 3; return (InicioAbreHud) }
+        if ((ProbarB) -and (ProbarB)) { $modoFinal = 'B' }
         else {
             Aviso 'Opción B tampoco abrió el HUD: quito el servicio y dejo el inicio de fábrica.'
             if ($lista) { ShTv settings put secure enabled_accessibility_services $lista | Out-Null } else { ShTv settings delete secure enabled_accessibility_services | Out-Null }
