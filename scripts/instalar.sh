@@ -36,7 +36,9 @@ sh_tv pm grant io.github.morenoeste.tvhud.inicio com.android.providers.tv.permis
 echo "permisos_continuar=si" >> "$EST"
 
 info "Poniendo Inicio HUD como pantalla de inicio…"
-if ! sh_tv cmd package set-home-activity "$INICIO_COMPONENTE" | grep -qi success; then
+R="$(sh_tv cmd package set-home-activity "$INICIO_COMPONENTE" 2>&1 || true)"
+info "set-home-activity: ${R:-sin respuesta}"
+if ! echo "$R" | grep -qi success; then
   aviso "set-home-activity no funcionó; pruebo con el rol HOME."
   sh_tv cmd role add-role-holder --user 0 android.app.role.HOME io.github.morenoeste.tvhud.inicio || aviso "Tampoco funcionó el rol HOME."
 fi
@@ -56,11 +58,13 @@ sh_tv settings put secure screensaver_enabled 1
 echo "protector_puesto=si" >> "$EST"
 
 sh_tv input keyevent KEYCODE_HOME
-sleep 2
-info "Inicio actual: $(home_actual)"
-case "$(home_actual)" in
-  *tvhud.inicio*) info "Listo: el botón Inicio abre Inicio HUD." ;;
-  *) aviso "El sistema aún resuelve otro inicio. Si el botón Inicio abre Google TV, corre: scripts/instalar.sh --desactivar-launcher-original" ;;
+sleep 3
+V="$(actividad_visible)"
+info "Al pulsar Inicio se ve: $V"
+case "$V" in
+  *tvhud.inicio*) info "Listo: el botón Inicio abre Inicio HUD." ; echo "inicio_ok=si" >> "$EST" ;;
+  *) aviso "El sistema sigue abriendo su inicio de fábrica (Android TV/Google TV ignora a veces el inicio elegido)."
+     aviso "Solución reversible: scripts/instalar.sh --desactivar-launcher-original (restaurar.sh lo reactiva)." ;;
 esac
 a exec-out screencap -p > "$RESPALDOS/captura-despues.png" 2>/dev/null || true
 info "Registro de esta instalación: $LOG"

@@ -38,7 +38,7 @@ public class VistaProtector extends FrameLayout {
 
     private static final long CADA_PAGINA = 25_000;
     /** Fondo del protector casi quieto: nubes y lluvia a pocos cuadros para mantener la CPU baja. */
-    static final int FPS_FONDO = 6;
+    static final int FPS_FONDO = 4;
     private static final long CADA_RELOJ = 10_000;
     private static final long CADA_CLIMA = 20 * 60_000;
     private static final long CADA_NOTA = 15_000;

@@ -53,12 +53,15 @@ export TV_HUD_RESPALDOS="$OUT/respaldos-bash"
 if bash "$DIR/respaldo.sh" > "$OUT/respaldo-bash.log" 2>&1 && [ -f "$TV_HUD_RESPALDOS/inicial/estado.txt" ]; then
   ok "respaldo.sh creó el punto de restauración ($(ls "$TV_HUD_RESPALDOS/inicial" | wc -l) archivos)"
 else mal "respaldo.sh falló (ver respaldo-bash.log)"; fi
-if bash "$DIR/instalar.sh" > "$OUT/instalar-bash.log" 2>&1; then ok "instalar.sh terminó"; else mal "instalar.sh falló (ver instalar-bash.log)"; fi
+# En Android TV el sistema ignora el inicio elegido mientras exista el de fábrica (visto en la 1.ª
+# simulación), así que el ciclo bash usa la opción reversible de desactivarlo.
+if bash "$DIR/instalar.sh" --desactivar-launcher-original > "$OUT/instalar-bash.log" 2>&1; then ok "instalar.sh --desactivar-launcher-original terminó"; else mal "instalar.sh falló (ver instalar-bash.log)"; fi
 for p in inicio quever protector; do
   SH pm list packages | grep -q "io.github.morenoeste.tvhud.$p\$" && ok "instalada: $p" || mal "no instalada: $p"
 done
-H="$(SH cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
-[[ "$H" == *tvhud.inicio* ]] && ok "Inicio resuelve a Inicio HUD ($H)" || mal "Inicio resuelve a $H"
+SH input keyevent KEYCODE_HOME; sleep 4
+V="$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')"
+[[ "$V" == *tvhud.inicio* ]] && ok "El botón Inicio abre Inicio HUD" || mal "El botón Inicio abre otra cosa: $V"
 [ "$(SH settings get secure screensaver_components)" = "io.github.morenoeste.tvhud.protector/.ProtectorHud" ] \
   && ok "Protector HUD puesto como protector de pantalla" || mal "Protector no quedó puesto"
 SH appops get io.github.morenoeste.tvhud.inicio GET_USAGE_STATS | grep -q allow && ok "Permiso de uso concedido" || mal "Permiso de uso no concedido"
@@ -159,22 +162,27 @@ for p in inicio quever protector; do
 done
 H="$(SH cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
 [ "$H" = "$HOME_ORIGINAL" ] && ok "Inicio de vuelta al original ($H)" || mal "Inicio quedó en $H (original $HOME_ORIGINAL)"
-tecla KEYCODE_HOME; sleep 4; captura "10-restaurado-bash"
+SH pm list packages -d | grep -q "package:${HOME_ORIGINAL%%/*}\$" && mal "El launcher de fábrica sigue desactivado" || ok "Launcher de fábrica reactivado"
+tecla KEYCODE_HOME; sleep 4
+V="$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')"
+[[ "$V" == *"${HOME_ORIGINAL%%/*}"* ]] && ok "El botón Inicio vuelve a abrir el launcher de fábrica" || mal "Tras restaurar, Inicio abre: $V"
+captura "10-restaurado-bash"
 
 # ------------------------------------------------------------------ 6. ciclo PowerShell
-titulo "7. Ciclo con scripts PowerShell (-DesactivarLauncherOriginal)"
+titulo "7. Ciclo con scripts PowerShell (sin desactivar el launcher de fábrica)"
 if command -v pwsh >/dev/null; then
   export TV_HUD_RESPALDOS="$OUT/respaldos-ps"
   pwsh -NoProfile -File "$DIR/respaldo.ps1" > "$OUT/respaldo-ps.log" 2>&1 && [ -f "$TV_HUD_RESPALDOS/inicial/estado.txt" ] \
     && ok "respaldo.ps1 creó el punto de restauración" || mal "respaldo.ps1 falló"
-  pwsh -NoProfile -File "$DIR/instalar.ps1" -DesactivarLauncherOriginal > "$OUT/instalar-ps.log" 2>&1 && ok "instalar.ps1 terminó" || mal "instalar.ps1 falló"
+  pwsh -NoProfile -File "$DIR/instalar.ps1" > "$OUT/instalar-ps.log" 2>&1 && ok "instalar.ps1 terminó" || mal "instalar.ps1 falló"
+  grep -q "Al pulsar Inicio se ve" "$OUT/instalar-ps.log" && ok "instalar.ps1 verifica qué abre el botón Inicio" || mal "instalar.ps1 no verificó el botón Inicio"
+  if grep -q "Listo: el botón Inicio abre Inicio HUD" "$OUT/instalar-ps.log"; then nota "Sin desactivar, el sistema SÍ aceptó Inicio HUD"
+  else grep -q "DesactivarLauncherOriginal" "$OUT/instalar-ps.log" && ok "Sin desactivar, instalar.ps1 avisa y propone -DesactivarLauncherOriginal" || mal "instalar.ps1 no explicó qué hacer"; fi
   ORIG_PKG="${HOME_ORIGINAL%%/*}"
-  SH pm list packages -d | grep -q "package:$ORIG_PKG\$" && ok "Launcher original desactivado (reversible): $ORIG_PKG" || nota "El launcher original no quedó desactivado"
-  tecla KEYCODE_HOME; sleep 6
-  tiene_texto "CONTINUAR VIENDO" && ok "Con el launcher original desactivado, Inicio abre Inicio HUD" || mal "Inicio no abre Inicio HUD"
-  captura "11-inicio-ps"
+  TV_HUD_PRIVADO="$PRIV" pwsh -NoProfile -File "$DIR/subir-contenido.ps1" > "$OUT/subir-contenido-ps.log" 2>&1 && ok "subir-contenido.ps1 terminó" || mal "subir-contenido.ps1 falló"
+  SH ls /sdcard/Android/data/io.github.morenoeste.tvhud.protector/files/comic | grep -q pagina-01 && ok "subir-contenido.ps1 copió las páginas" || mal "subir-contenido.ps1 no copió las páginas"
   pwsh -NoProfile -File "$DIR/restaurar.ps1" > "$OUT/restaurar-ps.log" 2>&1 && ok "restaurar.ps1 terminó y se verificó" || mal "restaurar.ps1 dejó diferencias (ver restaurar-ps.log)"
-  SH pm list packages -d | grep -q "package:$ORIG_PKG\$" && mal "El launcher original sigue desactivado" || ok "Launcher original reactivado"
+  SH pm list packages -d | grep -q "package:$ORIG_PKG\$" && mal "El launcher original quedó desactivado" || ok "Launcher original activo"
   H="$(SH cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
   [ "$H" = "$HOME_ORIGINAL" ] && ok "Inicio de vuelta al original ($H)" || mal "Inicio quedó en $H"
   tecla KEYCODE_HOME; sleep 4; captura "12-restaurado-ps"

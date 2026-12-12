@@ -44,3 +44,8 @@ function LeerEstado($archivo, $clave) {
 }
 
 function Anotar($archivo, $linea) { Add-Content -Path $archivo -Value $linea -Encoding UTF8 }
+
+function ActividadVisible {
+    $l = ShTv dumpsys activity activities | Where-Object { $_ -match 'mResumedActivity|topResumedActivity' } | Select-Object -First 1
+    if ($l -match '([A-Za-z0-9_.]+/[A-Za-z0-9_.]+)') { return $Matches[1] } else { return '' }
+}

@@ -12,7 +12,11 @@ if (-not (Test-Path $notas)) { "# Una nota por línea`nRegar las plantas" | Set-
 $Data = '/sdcard/Android/data'
 $P = 'io.github.morenoeste.tvhud.protector'
 $I = 'io.github.morenoeste.tvhud.inicio'
-ShTv mkdir -p "$Data/$P/files/comic" "$Data/$I/files" | Out-Null
+# Android 11 no deja a adb crear carpetas en Android/data: que cada app cree las suyas.
+foreach ($paq in $P, $I) { ShTv am broadcast -n "$paq/io.github.morenoeste.tvhud.comun.ReceptorPreparar" | Out-Null }
+Start-Sleep -Seconds 2
+ShTv ls "$Data/$P/files/comic" 2>$null | Out-Null
+if ($LASTEXITCODE -ne 0) { Fallo "No existe $Data/$P/files/comic. ¿Está instalado el protector? Corre primero .\scripts\instalar.ps1" }
 if ($Limpiar) { ShTv rm -f "$Data/$P/files/comic/*" | Out-Null; Info 'Páginas anteriores borradas del TV.' }
 A push $notas "$Data/$P/files/notas.txt" | Out-Null
 A push $notas "$Data/$I/files/notas.txt" | Out-Null

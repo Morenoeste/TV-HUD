@@ -42,3 +42,7 @@ home_actual() {
 leer_estado() { # archivo clave
   grep -E "^$2=" "$1" 2>/dev/null | head -n1 | cut -d= -f2- || true
 }
+
+actividad_visible() { # paquete/actividad en primer plano
+  sh_tv dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -n1
+}

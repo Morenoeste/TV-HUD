@@ -41,5 +41,8 @@
             android:exported="true">
             <intent-filter><action android:name="io.github.morenoeste.tvhud.TEMA" /></intent-filter>
         </receiver>
+        <receiver
+            android:name="io.github.morenoeste.tvhud.comun.ReceptorPreparar"
+            android:exported="true" />
     </application>
 </manifest>

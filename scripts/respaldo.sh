@@ -21,7 +21,7 @@ sh_tv pm list packages -d > "$DEST/paquetes-desactivados.txt"
 for ns in global secure system; do sh_tv settings list "$ns" > "$DEST/settings-$ns.txt"; done
 sh_tv cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME > "$DEST/home-resolucion.txt" || true
 sh_tv cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME > "$DEST/home-candidatos.txt" || true
-sh_tv cmd role get-role-holders android.app.role.HOME > "$DEST/rol-home.txt" 2>&1 || true
+sh_tv dumpsys role > "$DEST/roles.txt" 2>&1 || true
 sh_tv dumpsys package preferred-xml > "$DEST/preferidas.xml" 2>&1 || true
 sh_tv dumpsys display | grep -iE 'mBaseDisplayInfo|density' > "$DEST/pantalla.txt" || true
 a exec-out screencap -p > "$DEST/captura-antes.png" 2>/dev/null || aviso "No se pudo tomar captura de pantalla (no es grave)."

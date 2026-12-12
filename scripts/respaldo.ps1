@@ -18,7 +18,7 @@ ShTv pm list packages -d | Set-Content "$Dest/paquetes-desactivados.txt" -Encodi
 foreach ($ns in 'global', 'secure', 'system') { ShTv settings list $ns | Set-Content "$Dest/settings-$ns.txt" -Encoding UTF8 }
 ShTv cmd package resolve-activity -a android.intent.action.MAIN -c android.intent.category.HOME | Set-Content "$Dest/home-resolucion.txt" -Encoding UTF8
 ShTv cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME | Set-Content "$Dest/home-candidatos.txt" -Encoding UTF8
-ShTv cmd role get-role-holders android.app.role.HOME 2>&1 | Set-Content "$Dest/rol-home.txt" -Encoding UTF8
+ShTv dumpsys role | Set-Content "$Dest/roles.txt" -Encoding UTF8
 ShTv dumpsys package preferred-xml 2>&1 | Set-Content "$Dest/preferidas.xml" -Encoding UTF8
 try { ShTv screencap -p /sdcard/tvhud-captura.png | Out-Null; A pull /sdcard/tvhud-captura.png "$Dest/captura-antes.png" | Out-Null; ShTv rm /sdcard/tvhud-captura.png | Out-Null } catch { Aviso 'No se pudo tomar captura (no es grave).' }
 

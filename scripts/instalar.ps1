@@ -38,6 +38,7 @@ try {
 
     Info 'Poniendo Inicio HUD como pantalla de inicio...'
     $r = ShTv cmd package set-home-activity $InicioComponente
+    Info "set-home-activity: $r"
     if (-not ($r -match 'Success')) {
         Aviso "set-home-activity no funcionó ($r); pruebo con el rol HOME."
         ShTv cmd role add-role-holder --user 0 android.app.role.HOME io.github.morenoeste.tvhud.inicio
@@ -60,10 +61,13 @@ try {
     Anotar $Est 'protector_puesto=si'
 
     ShTv input keyevent KEYCODE_HOME | Out-Null
-    Start-Sleep -Seconds 2
-    $h = HomeActual
-    Info "Inicio actual: $h"
-    if ($h -like '*tvhud.inicio*') { Info 'Listo: el botón Inicio abre Inicio HUD.' }
-    else { Aviso 'El sistema aún resuelve otro inicio. Si el botón Inicio abre Google TV, corre: .\scripts\instalar.ps1 -DesactivarLauncherOriginal' }
+    Start-Sleep -Seconds 3
+    $v = ActividadVisible
+    Info "Al pulsar Inicio se ve: $v"
+    if ($v -like '*tvhud.inicio*') { Info 'Listo: el botón Inicio abre Inicio HUD.'; Anotar $Est 'inicio_ok=si' }
+    else {
+        Aviso 'El sistema sigue abriendo su inicio de fábrica (Android TV/Google TV ignora a veces el inicio elegido).'
+        Aviso 'Solución reversible: .\scripts\instalar.ps1 -DesactivarLauncherOriginal (restaurar.ps1 lo reactiva).'
+    }
 } finally { Stop-Transcript | Out-Null }
 Info "Registro de esta instalación: $Log"
