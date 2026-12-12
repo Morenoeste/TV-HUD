@@ -33,6 +33,7 @@ $terceros = Get-Content "$Dest/paquetes-terceros.txt"
 ) | Set-Content $est -Encoding UTF8
 foreach ($k in $ClavesProtector) { Anotar $est "$k=$(ShTv settings get secure $k)" }
 Anotar $est "enabled_notification_listeners=$(ShTv settings get secure enabled_notification_listeners)"
+foreach ($k in $ClavesAccesibilidad) { Anotar $est "$k=$(ShTv settings get secure $k)" }
 foreach ($p in $Paquetes) { if ($terceros -contains "package:$p") { Anotar $est "ya_instalado_$p=si" } }
 
 Info "Respaldo listo en: $Dest"

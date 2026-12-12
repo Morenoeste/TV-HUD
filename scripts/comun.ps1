@@ -10,6 +10,14 @@ $Apks = @('inicio-hud.apk', 'quever.apk', 'protector-hud.apk')
 $ProtectorComponente = 'io.github.morenoeste.tvhud.protector/.ProtectorHud'
 $InicioComponente = 'io.github.morenoeste.tvhud.inicio/.InicioActivity'
 $LaunchersOriginales = @('com.google.android.apps.tv.launcherx', 'com.google.android.tvlauncher', 'com.google.android.leanbacklauncher')
+# Opción A: lo que se desactiva (pm disable-user, reversible) para que Inicio HUD sea el único inicio.
+# setupwraith = asistente de Google TV: su RecoveryActivity toma el botón Inicio si solo se desactiva launcherx.
+$IniciosADesactivar = $LaunchersOriginales + @('com.google.android.tungsten.setupwraith')
+# Solo para la simulación: otra lista (separada por espacios) para forzar que A no baste y probar B.
+if ($env:TV_HUD_INICIOS_A) { $IniciosADesactivar = @($env:TV_HUD_INICIOS_A -split '\s+' | Where-Object { $_ }) }
+# Opción B: servicio de accesibilidad de Inicio HUD que abre el HUD con el botón Inicio.
+$ServicioInicio = 'io.github.morenoeste.tvhud.inicio/io.github.morenoeste.tvhud.inicio.ServicioInicio'
+$ClavesAccesibilidad = @('enabled_accessibility_services', 'accessibility_enabled')
 $OyenteMedios = 'io.github.morenoeste.tvhud.inicio/io.github.morenoeste.tvhud.inicio.OyenteMedios'
 $DirApks = if ($env:TV_HUD_APKS) { $env:TV_HUD_APKS } else { Join-Path (Split-Path $PSScriptRoot -Parent) 'apks' }
 $ClavesProtector = @('screensaver_enabled', 'screensaver_components', 'screensaver_activate_on_sleep', 'screensaver_activate_on_dock', 'screensaver_default_component')
@@ -44,6 +52,20 @@ function LeerEstado($archivo, $clave) {
 }
 
 function Anotar($archivo, $linea) { Add-Content -Path $archivo -Value $linea -Encoding UTF8 }
+
+function InicioAbreHud {  # pulsa Inicio y mira si queda Inicio HUD al frente
+    ShTv input keyevent KEYCODE_HOME | Out-Null
+    Start-Sleep -Seconds 4
+    $v = ActividadVisible
+    Info "Al pulsar Inicio se ve: $v"
+    return ($v -like '*tvhud.inicio*')
+}
+
+function PaqueteActivo($p) { return ((ShTv pm list packages -e) -contains "package:$p") }
+
+function SinServicioInicio($valor) {  # lista de servicios de accesibilidad sin el de Inicio HUD
+    return ((("$valor" -split ':') | Where-Object { $_ -and $_ -ne 'null' -and $_ -ne $ServicioInicio }) -join ':')
+}
 
 function ActividadVisible {
     $l = ShTv dumpsys activity activities | Where-Object { $_ -match 'mResumedActivity|topResumedActivity' } | Select-Object -First 1

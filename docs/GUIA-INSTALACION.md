@@ -15,7 +15,11 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\subir-contenido.ps1  # cómic (~\TV-HUD-privado\comic) y notas (~\TV-HUD-privado\notas.txt)
 ```
 - `instalar` crea el respaldo si no existe, descarga los APK de la versión `ultima` (o usa `apks\`), concede los permisos de **Continuar viendo** (acceso al uso y a sesiones multimedia) y deja un log en `~\TV-HUD-respaldos\`.
-- Pulsa **Inicio** en el control. Si abre Google TV en vez de Inicio HUD: `.\scripts\instalar.ps1 -DesactivarLauncherOriginal` (lo **desactiva**, no lo borra).
+- **Botón Inicio (automático):** `instalar` prueba primero la **opción A** y, si el botón Inicio sigue sin abrir el HUD, pasa sola a la **opción B**:
+  - **A:** desactiva (`pm disable-user`, reversible; no borra) el inicio de Google TV (`launcherx`) y su asistente (`setupwraith`, cuya *RecoveryActivity* se quedaba con el botón Inicio en el TCL). Inicio HUD queda como único inicio.
+  - **B:** si A no basta, reactiva lo que desactivó y deja el inicio de Google TV intacto; activa el servicio **"Inicio HUD: botón Inicio"** (accesibilidad), que abre el HUD al pulsar Inicio. No lee la pantalla.
+  - Si ninguna funciona, el TV queda con su inicio de fábrica y las apps se abren desde *Apps*. El log dice qué opción quedó (`modo_inicio=` en `~\TV-HUD-respaldos\inicial\estado.txt`).
+  - Forzar una: `.\scripts\instalar.ps1 -Modo a` o `-Modo b`.
 - Tema: baldosa **Tema** en Favoritas (cristal claro ↔ rojo cómic). En la vista previa del protector, ↑/↓ cambia el tema.
 
 Linux/macOS: los mismos scripts con `.sh`.
@@ -24,7 +28,7 @@ Linux/macOS: los mismos scripts con `.sh`.
 ```powershell
 .\scripts\restaurar.ps1
 ```
-Reactiva el inicio de fábrica (si se desactivó) y lo vuelve a poner, devuelve los ajustes del protector y del acceso a notificaciones, desinstala solo las 3 apps de TV-HUD y **verifica** contra el respaldo (sale con aviso si algo no coincide).
+Reactiva el inicio de fábrica y su asistente (si se desactivaron) y lo vuelve a poner, quita el servicio del botón Inicio (opción B), devuelve los ajustes del protector y del acceso a notificaciones, desinstala solo las 3 apps de TV-HUD y **verifica** contra el respaldo (sale con aviso si algo no coincide).
 
 ## 4. Si algo falla
 `.\scripts\traer-registros.ps1` trae los registros de las apps a `~\TV-HUD-respaldos\registros\`; anota el error en `docs/ERRORES.md`.

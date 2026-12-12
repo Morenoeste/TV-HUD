@@ -29,7 +29,7 @@ Set-ExecutionPolicy -Scope Process Bypass   # solo para esta ventana
 Linux / macOS / WSL: los mismos nombres con `.sh` (`./scripts/respaldo.sh`, …). Otra IP: `TV_IP=192.168.1.50 ./scripts/instalar.sh` o `$env:TV_IP='…'`.
 
 `instalar` descarga los APK de la versión [`ultima`](https://github.com/Morenoeste/TV-HUD/releases/tag/ultima) (la compila GitHub Actions) o usa los que pongas en `apks/`.
-Si el botón Inicio del control sigue abriendo Google TV, usa `instalar.ps1 -DesactivarLauncherOriginal` (`--desactivar-launcher-original` en bash): **desactiva** (no borra) el inicio de fábrica; `restaurar` lo reactiva.
+Botón Inicio: `instalar` prueba la **opción A** (desactiva, sin borrar, el inicio de Google TV y su asistente `setupwraith`) y, si Inicio sigue sin abrir el HUD, pasa sola a la **opción B** (servicio de accesibilidad que abre el HUD con el botón Inicio, sin tocar el inicio de Google TV). `restaurar` deshace ambas. Forzar una: `-Modo a|b` (`--modo a|b` en bash).
 
 ## Restaurar
 

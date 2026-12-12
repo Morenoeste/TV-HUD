@@ -34,6 +34,7 @@ a exec-out screencap -p > "$DEST/captura-antes.png" 2>/dev/null || aviso "No se 
   echo "home=$(home_actual)"
   for k in "${CLAVES_PROTECTOR[@]}"; do echo "$k=$(sh_tv settings get secure "$k")"; done
   echo "enabled_notification_listeners=$(sh_tv settings get secure enabled_notification_listeners)"
+  for k in "${CLAVES_ACCESIBILIDAD[@]}"; do echo "$k=$(sh_tv settings get secure "$k")"; done
   for p in "${PAQUETES[@]}"; do
     if grep -q "package:$p\$" "$DEST/paquetes-terceros.txt"; then echo "ya_instalado_$p=si"; fi
   done

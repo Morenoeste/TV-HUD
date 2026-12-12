@@ -1,1 +1,3 @@
-<resources><string name="app_name">Inicio HUD</string></resources>
+<resources><string name="app_name">Inicio HUD</string>    <string name="servicio_inicio_nombre">Inicio HUD: botón Inicio</string>
+    <string name="servicio_inicio_descripcion">Abre Inicio HUD cuando pulsas el botón Inicio del control, sin desactivar el inicio de Google TV. No lee el contenido de la pantalla.</string>
+</resources>

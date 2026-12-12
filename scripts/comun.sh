@@ -12,6 +12,15 @@ APKS=(inicio-hud.apk quever.apk protector-hud.apk)
 PROTECTOR_COMPONENTE="io.github.morenoeste.tvhud.protector/.ProtectorHud"
 INICIO_COMPONENTE="io.github.morenoeste.tvhud.inicio/.InicioActivity"
 LAUNCHERS_ORIGINALES=(com.google.android.apps.tv.launcherx com.google.android.tvlauncher com.google.android.leanbacklauncher)
+# Opción A: lo que se desactiva (pm disable-user, reversible) para que Inicio HUD sea el único inicio.
+# setupwraith = asistente de Google TV: su RecoveryActivity toma el botón Inicio (prioridad 1) si
+# solo se desactiva launcherx (prueba real en el TCL, 2026-12-12).
+INICIOS_A_DESACTIVAR=("${LAUNCHERS_ORIGINALES[@]}" com.google.android.tungsten.setupwraith)
+# Solo para la simulación: otra lista (separada por espacios) para forzar que A no baste y probar B.
+[ -n "${TV_HUD_INICIOS_A:-}" ] && read -r -a INICIOS_A_DESACTIVAR <<< "$TV_HUD_INICIOS_A"
+# Opción B: servicio de accesibilidad de Inicio HUD que abre el HUD con el botón Inicio.
+SERVICIO_INICIO="io.github.morenoeste.tvhud.inicio/io.github.morenoeste.tvhud.inicio.ServicioInicio"
+CLAVES_ACCESIBILIDAD=(enabled_accessibility_services accessibility_enabled)
 CLAVES_PROTECTOR=(screensaver_enabled screensaver_components screensaver_activate_on_sleep screensaver_activate_on_dock screensaver_default_component)
 OYENTE_MEDIOS="io.github.morenoeste.tvhud.inicio/io.github.morenoeste.tvhud.inicio.OyenteMedios"
 DIR_APKS="${TV_HUD_APKS:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/apks}"
@@ -41,6 +50,21 @@ home_actual() {
 
 leer_estado() { # archivo clave
   grep -E "^$2=" "$1" 2>/dev/null | head -n1 | cut -d= -f2- || true
+}
+
+inicio_abre_hud() { # pulsa Inicio y mira si queda Inicio HUD al frente
+  sh_tv input keyevent KEYCODE_HOME; sleep 4
+  local v; v="$(actividad_visible)"; info "Al pulsar Inicio se ve: ${v:-?}"
+  [[ "$v" == *tvhud.inicio* ]]
+}
+
+paquete_activo() { sh_tv pm list packages -e | grep -q "package:$1\$"; }
+
+# Lista de servicios de accesibilidad sin el de Inicio HUD (separador ':')
+sin_servicio_inicio() { # valor_actual
+  local IFS=':' r=() x
+  for x in $1; do [ -n "$x" ] && [ "$x" != null ] && [ "$x" != "$SERVICIO_INICIO" ] && r+=("$x"); done
+  (IFS=':'; echo "${r[*]}")
 }
 
 actividad_visible() { # paquete/actividad en primer plano

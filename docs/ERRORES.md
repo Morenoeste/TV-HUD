@@ -31,6 +31,7 @@ Formato: fecha · dónde · qué pasó · estado.
 | 2026-12-12 | PC · Tarea 20 · etiqueta | `restauracion-inicial` subida a GitHub apuntando a `f5ef2a5`. Respaldo inicial real del TV creado en `~\TV-HUD-respaldos\inicial` (launcherx, protector Backdrop). | Resuelto. |
 | 2026-12-12 | PC · Tarea 20 · instalar.ps1 | El repo es **privado**: la descarga de `releases/download/ultima/*.apk` con `Invoke-WebRequest` sin autenticación no funciona. El PC no tiene JDK ni Android SDK para compilar. No se instaló nada; se corrió `restaurar.ps1` y verificó el TV igual al respaldo. | Pendiente: bajar los 3 APK de la release `ultima` (navegador con sesión de GitHub) a `repo\apks\` y repetir `instalar.ps1 -DesactivarLauncherOriginal`. Mejora sugerida: que el script use `gh release download` o un token si existe. |
 | 2026-12-12 | PC · Tarea 20 · portadas | marvel.com y comics.org responden 403 a descargas automáticas; el CDN de imágenes de marvel.fandom.com también (403). No se descargó ninguna portada. | Pendiente: decidir fuente/método (ver reporte de la tarea). |
+| 2026-12-12 | PC · TCL real · botón Inicio | Con `-DesactivarLauncherOriginal` (launcherx desactivado), Inicio abrió `com.google.android.tungsten.setupwraith/.RecoveryActivity` (HOME prioridad 1) en vez de Inicio HUD (prioridad 0). Se restauró y el TV quedó de fábrica. | Corregido: `instalar` (por defecto `-Modo auto`) prueba la **opción A** (desactiva también `setupwraith`, reversible) y, si Inicio no abre el HUD, reactiva lo tocado y pasa sola a la **opción B** (servicio de accesibilidad `ServicioInicio` que abre el HUD con el botón Inicio, sin tocar launcherx). `restaurar` reactiva todo y quita el servicio. Simulado en el emulador: A, A que no basta → B, y restauración de ambas. |
 
 ## "Continuar viendo": qué se puede y qué no (sin root)
 
@@ -47,7 +48,7 @@ Alternativa propuesta (ya implementada): sesiones multimedia + apps recientes; a
 ## Riesgos conocidos (sin probar en el TV real)
 - **El emulador no es el TCL:** CPU, GPU, launcher (Google TV `launcherx` en vez de `tvlauncher`) y apps de streaming difieren. Repetir `traer-registros` tras instalar.
 - **Protector 3,6 % en el emulador:** dentro de la meta pero con poco margen; si en el TV pasa de 5 %, subir `CADA_PAGINA` (25 s) en `VistaProtector`.
-- **Botón Inicio en Google TV:** algunos Google TV siguen abriendo su launcher aunque haya otro inicio elegido. Solución reversible: `instalar -DesactivarLauncherOriginal`; `restaurar` lo reactiva.
+- **Botón Inicio en Google TV:** Google TV sigue abriendo su launcher (o la RecoveryActivity de setupwraith) aunque haya otro inicio elegido. `instalar` prueba A (desactivar launcherx + setupwraith, reversible) y si no basta pasa a B (servicio del botón Inicio); `restaurar` deshace ambas.
 - **Modo ambiente de Google TV:** si el TV sigue mostrando su modo ambiente, revisar *Ajustes → Sistema → Modo ambiente / Protector de pantalla* y elegir "Protector HUD".
 - **"Protector ahora"** usa `com.android.systemui.Somnambulator`; si el fabricante lo quitó, abre los ajustes del protector.
 - **Búsqueda de ¿Qué ver?:** usa la búsqueda global de Google TV; si no responde, cae a YouTube o muestra un aviso para buscar por voz.

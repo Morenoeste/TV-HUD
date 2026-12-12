@@ -4,8 +4,9 @@
 #   TV_SERIAL=emulator-5554 TV_HUD_APKS=./apks bash scripts/simular-emulador.sh
 #
 # Hace: respaldo → instalar → pruebas de interfaz (uiautomator) y capturas → medición de CPU en
-# reposo → protector → restaurar (verificado) y luego el mismo ciclo con los scripts PowerShell
-# y -DesactivarLauncherOriginal. Sale con error si algo falla.
+# reposo → protector → restaurar (verificado) y luego dos ciclos con los scripts PowerShell:
+# opción A (inicio de fábrica desactivado) y A que no basta → paso automático a la opción B
+# (servicio del botón Inicio). Sale con error si algo falla.
 set -uo pipefail
 export TV_SERIAL="${TV_SERIAL:-emulator-5554}"
 export TV_HUD_APKS="${TV_HUD_APKS:-$PWD/apks}"
@@ -46,6 +47,8 @@ echo "## Simulación en emulador Android TV ($(SH getprop ro.build.version.relea
 nota "Pantalla: $(SH wm size | tail -1), densidad $(SH wm density | tail -1)"
 HOME_ORIGINAL="$(SH cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
 nota "Inicio original del emulador: $HOME_ORIGINAL"
+nota "Candidatos a inicio (prioridad): $(SH cmd package query-activities -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | grep -E 'priority=|packageName=' | tr -s ' ' | paste -sd' ' | cut -c1-400)"
+modo_de() { grep -E '^modo_inicio=' "$1/inicial/estado.txt" 2>/dev/null | tail -1 | cut -d= -f2; }
 A logcat -c
 
 # ------------------------------------------------------------------ 1. scripts bash
@@ -54,9 +57,10 @@ export TV_HUD_RESPALDOS="$OUT/respaldos-bash"
 if bash "$DIR/respaldo.sh" > "$OUT/respaldo-bash.log" 2>&1 && [ -f "$TV_HUD_RESPALDOS/inicial/estado.txt" ]; then
   ok "respaldo.sh creó el punto de restauración ($(ls "$TV_HUD_RESPALDOS/inicial" | wc -l) archivos)"
 else mal "respaldo.sh falló (ver respaldo-bash.log)"; fi
-# En Android TV el sistema ignora el inicio elegido mientras exista el de fábrica (visto en la 1.ª
-# simulación), así que el ciclo bash usa la opción reversible de desactivarlo.
-if bash "$DIR/instalar.sh" --desactivar-launcher-original > "$OUT/instalar-bash.log" 2>&1; then ok "instalar.sh --desactivar-launcher-original terminó"; else mal "instalar.sh falló (ver instalar-bash.log)"; fi
+# Por defecto instalar prueba la opción A (desactivar, reversible, el inicio de fábrica y su asistente).
+if bash "$DIR/instalar.sh" > "$OUT/instalar-bash.log" 2>&1; then ok "instalar.sh terminó"; else mal "instalar.sh falló (ver instalar-bash.log)"; fi
+[ "$(modo_de "$TV_HUD_RESPALDOS")" = A ] && ok "instalar.sh quedó en la opción A" || mal "instalar.sh no quedó en A (modo: $(modo_de "$TV_HUD_RESPALDOS"))"
+SH pm list packages -d | grep -q "package:${HOME_ORIGINAL%%/*}\$" && ok "Opción A: inicio de fábrica desactivado (reversible)" || mal "Opción A: el inicio de fábrica sigue activo"
 for p in inicio quever protector; do
   SH pm list packages | grep -q "io.github.morenoeste.tvhud.$p\$" && ok "instalada: $p" || mal "no instalada: $p"
 done
@@ -200,29 +204,58 @@ SH pm list packages -d | grep -q "package:${HOME_ORIGINAL%%/*}\$" && mal "El lau
 tecla KEYCODE_HOME; sleep 4
 V="$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')"
 [[ "$V" == *"${HOME_ORIGINAL%%/*}"* ]] && ok "El botón Inicio vuelve a abrir el launcher de fábrica" || mal "Tras restaurar, Inicio abre: $V"
+SH settings get secure enabled_accessibility_services | grep -q ServicioInicio && mal "Quedó el servicio del botón Inicio" || ok "Sin servicio del botón Inicio"
 captura "10-restaurado-bash"
 
 # ------------------------------------------------------------------ 6. ciclo PowerShell
-titulo "7. Ciclo con scripts PowerShell (sin desactivar el launcher de fábrica)"
+titulo "7. PowerShell: opción A (como lo correrá el PC)"
+ORIG_PKG="${HOME_ORIGINAL%%/*}"
 if command -v pwsh >/dev/null; then
   export TV_HUD_RESPALDOS="$OUT/respaldos-ps"
   pwsh -NoProfile -File "$DIR/respaldo.ps1" > "$OUT/respaldo-ps.log" 2>&1 && [ -f "$TV_HUD_RESPALDOS/inicial/estado.txt" ] \
     && ok "respaldo.ps1 creó el punto de restauración" || mal "respaldo.ps1 falló"
+  grep -q '^enabled_accessibility_services=' "$TV_HUD_RESPALDOS/inicial/estado.txt" && ok "El respaldo guarda los ajustes de accesibilidad" || mal "El respaldo no guarda accesibilidad"
   pwsh -NoProfile -File "$DIR/instalar.ps1" > "$OUT/instalar-ps.log" 2>&1 && ok "instalar.ps1 terminó" || mal "instalar.ps1 falló"
-  grep -q "Al pulsar Inicio se ve" "$OUT/instalar-ps.log" && ok "instalar.ps1 verifica qué abre el botón Inicio" || mal "instalar.ps1 no verificó el botón Inicio"
-  if grep -q "Listo: el botón Inicio abre Inicio HUD" "$OUT/instalar-ps.log"; then nota "Sin desactivar, el sistema SÍ aceptó Inicio HUD"
-  else grep -q "DesactivarLauncherOriginal" "$OUT/instalar-ps.log" && ok "Sin desactivar, instalar.ps1 avisa y propone -DesactivarLauncherOriginal" || mal "instalar.ps1 no explicó qué hacer"; fi
-  ORIG_PKG="${HOME_ORIGINAL%%/*}"
-  TV_HUD_PRIVADO="$PRIV" pwsh -NoProfile -File "$DIR/subir-contenido.ps1" > "$OUT/subir-contenido-ps.log" 2>&1 && ok "subir-contenido.ps1 terminó" || mal "subir-contenido.ps1 falló"
+  [ "$(modo_de "$TV_HUD_RESPALDOS")" = A ] && ok "instalar.ps1 quedó en la opción A" || mal "instalar.ps1 no quedó en A (modo: $(modo_de "$TV_HUD_RESPALDOS"))"
+  tecla KEYCODE_HOME; sleep 4
+  [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción A: Inicio abre Inicio HUD" || mal "Opción A: Inicio no abre el HUD"
+  TV_HUD_PRIVADO="$PRIV" pwsh -NoProfile -File "$DIR/subir-contenido.ps1" -Portadas "$PRIV/comic" > "$OUT/subir-contenido-ps.log" 2>&1 && ok "subir-contenido.ps1 terminó" || mal "subir-contenido.ps1 falló"
   { SH ls /sdcard/Android/data/io.github.morenoeste.tvhud.protector/files/comic 2>/dev/null; SH run-as io.github.morenoeste.tvhud.protector ls files/comic 2>/dev/null; } | grep -q pagina-01 \
-    && ok "subir-contenido.ps1 copió las páginas" || mal "subir-contenido.ps1 no copió las páginas"
+    && ok "subir-contenido.ps1 copió las portadas" || mal "subir-contenido.ps1 no copió las portadas"
   pwsh -NoProfile -File "$DIR/restaurar.ps1" > "$OUT/restaurar-ps.log" 2>&1 && ok "restaurar.ps1 terminó y se verificó" || mal "restaurar.ps1 dejó diferencias (ver restaurar-ps.log)"
   SH pm list packages -d | grep -q "package:$ORIG_PKG\$" && mal "El launcher original quedó desactivado" || ok "Launcher original activo"
   H="$(SH cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
   [ "$H" = "$HOME_ORIGINAL" ] && ok "Inicio de vuelta al original ($H)" || mal "Inicio quedó en $H"
   tecla KEYCODE_HOME; sleep 4; captura "12-restaurado-ps"
+
+  titulo "8. PowerShell: A no basta → paso automático a la opción B"
+  # Se simula un inicio de fábrica que A no conoce (como la RecoveryActivity de setupwraith el
+  # primer día en el TCL): A solo desactiva una lista que no lo incluye, el botón Inicio sigue
+  # abriendo el de fábrica y el script debe reactivar lo tocado y pasar solo a B.
+  export TV_HUD_RESPALDOS="$OUT/respaldos-ps-b"
+  pwsh -NoProfile -File "$DIR/respaldo.ps1" > "$OUT/respaldo-ps-b.log" 2>&1 || mal "respaldo.ps1 (B) falló"
+  TV_HUD_INICIOS_A="com.google.android.apps.tv.launcherx" pwsh -NoProfile -File "$DIR/instalar.ps1" > "$OUT/instalar-ps-b.log" 2>&1 && ok "instalar.ps1 terminó" || mal "instalar.ps1 falló"
+  grep -q "Opción A no bastó" "$OUT/instalar-ps-b.log" && ok "Detectó que A no bastaba" || mal "No detectó que A no bastaba"
+  [ "$(modo_de "$TV_HUD_RESPALDOS")" = B ] && ok "instalar.ps1 pasó sola a la opción B" || mal "instalar.ps1 no quedó en B (modo: $(modo_de "$TV_HUD_RESPALDOS"))"
+  SH pm list packages -d | grep -q "package:$ORIG_PKG\$" && mal "Opción B: el inicio de fábrica quedó desactivado" || ok "Opción B: el inicio de fábrica sigue activo (no se toca)"
+  SH settings get secure enabled_accessibility_services | grep -q ServicioInicio && ok "Servicio del botón Inicio activo" || mal "Servicio del botón Inicio no activo"
+  tecla KEYCODE_HOME; sleep 4
+  [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción B: Inicio abre Inicio HUD" || mal "Opción B: Inicio no abre el HUD"
+  captura "13-opcion-b-inicio"
+  SH am start -a android.settings.SETTINGS >/dev/null 2>&1; sleep 3; tecla KEYCODE_HOME; sleep 4
+  [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *tvhud.inicio* ]] && ok "Opción B: desde Ajustes, Inicio vuelve al HUD" || mal "Opción B: desde Ajustes, Inicio no vuelve al HUD"
+  A logcat -d | grep -E "Botón Inicio → Inicio HUD" | tail -2 | sed 's/^/    /' >> "$RES" || true
+  sleep 15; CB="$(medir_cpu io.github.morenoeste.tvhud.inicio 30)"
+  nota "Inicio HUD con el servicio activo, en reposo (30 s): ${CB} %"
+  if [ "$CB" != NA ] && awk -v c="$CB" 'BEGIN{exit !(c <= 5)}'; then ok "CPU con opción B ${CB} % ≤ 5 %"; else mal "CPU con opción B ${CB} % > 5 %"; fi
+  sin_cierres "opción B"
+  TV_HUD_INICIOS_A="com.google.android.apps.tv.launcherx" pwsh -NoProfile -File "$DIR/restaurar.ps1" > "$OUT/restaurar-ps-b.log" 2>&1 && ok "restaurar.ps1 terminó y se verificó (B)" || mal "restaurar.ps1 dejó diferencias (B; ver restaurar-ps-b.log)"
+  SH settings get secure enabled_accessibility_services | grep -q ServicioInicio && mal "Quedó el servicio del botón Inicio" || ok "Servicio del botón Inicio quitado"
+  tecla KEYCODE_HOME; sleep 4
+  [[ "$(SH dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity')" == *"$ORIG_PKG"* ]] && ok "Tras restaurar B, Inicio abre el de fábrica" || mal "Tras restaurar B, Inicio no abre el de fábrica"
+  captura "14-restaurado-b"
 else
-  nota "pwsh no está instalado: ciclo PowerShell omitido"
+  nota "pwsh no está instalado: ciclos PowerShell omitidos"
 fi
 
 A logcat -d > "$OUT/logcat-completo.txt" 2>/dev/null || true

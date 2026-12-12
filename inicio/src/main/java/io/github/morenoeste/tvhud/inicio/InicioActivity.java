@@ -468,6 +468,7 @@ public class InicioActivity extends Activity {
                 Intent i = pm.getLaunchIntentForPackage(original);
                 if (i == null) i = pm.getLeanbackLaunchIntentForPackage(original);
                 if (i == null) i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(original);
+                ServicioInicio.permitirOriginal(this); // opción B: que el servicio no lo tape enseguida
                 abrir(i);
             }));
         }

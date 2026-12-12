@@ -16,7 +16,7 @@
 ### Pendiente en el PC (no se pudo hacer desde la nube)
 - [ ] Subir la etiqueta `restauracion-inicial` (comando arriba).
 - [ ] `respaldo` → `instalar` → `subir-contenido` con el TV encendido.
-- [ ] Confirmar que el botón Inicio abre Inicio HUD (si no, `-DesactivarLauncherOriginal`).
+- [ ] Confirmar que el botón Inicio abre Inicio HUD (`instalar` prueba A y pasa sola a B; el log dice cuál quedó).
 - [ ] Revisar `traer-registros` tras un día de uso y pasar errores a `docs/ERRORES.md`.
 
 ## 2026-12-12 · ampliación (pedido de la otra sesión: construir y simular, sin conectar el TV)
@@ -40,5 +40,5 @@ Sin conexión al TV ni instalación: todo se probó en la nube.
 
 ### Qué falta para instalar (espera autorización)
 1. Activar la depuración en el TV y aceptar la huella del PC.
-2. `respaldo` → `instalar` (probablemente con `-DesactivarLauncherOriginal`, como en el emulador) → `subir-contenido`.
+2. `respaldo` → `instalar` (automático: opción A y, si no basta, B) → `subir-contenido`.
 3. Subir la etiqueta `restauracion-inicial` desde el PC.

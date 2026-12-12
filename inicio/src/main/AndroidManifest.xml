@@ -67,6 +67,19 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <!-- Opción B: el botón Inicio abre el HUD encima del inicio de Google TV (se activa con adb). -->
+        <service
+            android:name=".ServicioInicio"
+            android:exported="true"
+            android:label="@string/servicio_inicio_nombre"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/servicio_inicio" />
+        </service>
         <receiver
             android:name="io.github.morenoeste.tvhud.comun.ReceptorPreparar"
             android:exported="true" />
