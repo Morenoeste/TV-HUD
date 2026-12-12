@@ -6,7 +6,7 @@ Formato: fecha · dónde · qué pasó · estado.
 |---|---|---|---|
 | 2026-12-12 | Sesión en la nube | El TV (`192.168.1.3:5555`) no es alcanzable desde el contenedor en la nube; no se pudo crear el respaldo real ni instalar. | Pendiente: correr los scripts desde el PC. |
 | 2026-12-12 | Sesión en la nube | `dl.google.com` (Android SDK) está bloqueado en la red de la sesión: no se pudo compilar con Gradle aquí; se compiló el Java contra `android-all` y la compilación completa se hace en GitHub Actions. | Resuelto con CI. |
-| 2026-12-12 | Sesión en la nube | El proxy rechazó subir la etiqueta `restauracion-inicial` (HTTP 403); quedó solo local. | Pendiente: `git tag restauracion-inicial f5ef2a5 && git push origin restauracion-inicial` desde el PC. |
+| 2026-12-12 | Sesión en la nube | El proxy rechazó subir la etiqueta `restauracion-inicial` (HTTP 403); quedó solo local. | Resuelto desde el PC (Tarea 20). |
 | 2026-12-12 | `quever` | `InputStream.readAllBytes()` es de API 33 y el TV es API 30: habría cerrado la app al leer el catálogo. | Corregido antes de publicar. |
 | 2026-12-12 | `protector` | El paneo de páginas altas movía la vista y recortaba la imagen. | Corregido: se anima la matriz de la imagen. |
 
@@ -28,6 +28,9 @@ Formato: fecha · dónde · qué pasó · estado.
 | 2026-12-12 | Protector | Pedido: solo portadas (no cómics completos), con controles atrás / pausa / siguiente y el resumen de cada portada en tarjetas apiladas debajo. | Hecho: `Resumenes` + `contenido/portadas.txt` (tanda 1, #1-#50), protector real interactivo; pruebas unitarias y pasos nuevos en la simulación. |
 | 2026-12-12 | Continuar viendo | Ajuste pedido: de 4-5 a hasta 10 tarjetas, en cinta con desplazamiento lateral (como la del TV). | Hecho (`ContinuarViendo.MAXIMO = 10`, `HorizontalScrollView`); prueba unitaria y paso de simulación. |
 | 2026-12-12 | Interfaz | Las nubes tenían bordes rectos (círculos recortados por el borde del sprite). | Corregido. |
+| 2026-12-12 | PC · Tarea 20 · etiqueta | `restauracion-inicial` subida a GitHub apuntando a `f5ef2a5`. Respaldo inicial real del TV creado en `~\TV-HUD-respaldos\inicial` (launcherx, protector Backdrop). | Resuelto. |
+| 2026-12-12 | PC · Tarea 20 · instalar.ps1 | El repo es **privado**: la descarga de `releases/download/ultima/*.apk` con `Invoke-WebRequest` sin autenticación no funciona. El PC no tiene JDK ni Android SDK para compilar. No se instaló nada; se corrió `restaurar.ps1` y verificó el TV igual al respaldo. | Pendiente: bajar los 3 APK de la release `ultima` (navegador con sesión de GitHub) a `repo\apks\` y repetir `instalar.ps1 -DesactivarLauncherOriginal`. Mejora sugerida: que el script use `gh release download` o un token si existe. |
+| 2026-12-12 | PC · Tarea 20 · portadas | marvel.com y comics.org responden 403 a descargas automáticas; el CDN de imágenes de marvel.fandom.com también (403). No se descargó ninguna portada. | Pendiente: decidir fuente/método (ver reporte de la tarea). |
 
 ## "Continuar viendo": qué se puede y qué no (sin root)
 
