@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.morenoeste.tvhud.quever'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.morenoeste.tvhud.quever'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError false }
+}
+rootProject.ext.firmaTvHud(project)
+
+dependencies { implementation project(':comun') }

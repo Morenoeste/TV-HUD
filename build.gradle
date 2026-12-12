@@ -1,0 +1,19 @@
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+    id 'com.android.library' version '8.7.3' apply false
+}
+
+// Firma compartida (clave de depuración pública, ver firma/LEEME.md) para que
+// las actualizaciones instaladas desde CI o desde el PC no choquen por firma.
+ext.firmaTvHud = { project ->
+    project.android.signingConfigs {
+        tvhud {
+            storeFile project.rootProject.file('firma/tvhud-debug.keystore')
+            storePassword 'android'
+            keyAlias 'tvhud'
+            keyPassword 'android'
+        }
+    }
+    project.android.buildTypes.debug.signingConfig project.android.signingConfigs.tvhud
+    project.android.buildTypes.release.signingConfig project.android.signingConfigs.tvhud
+}

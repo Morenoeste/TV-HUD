@@ -33,3 +33,21 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# --- TV-HUD ---
+# Clave de depuración pública y compartida (ver firma/LEEME.md)
+!firma/tvhud-debug.keystore
+# APK descargados/compilados para instalar desde el PC
+apks/
+# Nunca subir imágenes: portadas, logos y páginas de cómic quedan solo en el PC.
+# (Los iconos del proyecto son vectores XML.)
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.gif
+*.cbz
+*.cbr
+privado/
+TV-HUD-privado/
+TV-HUD-respaldos/

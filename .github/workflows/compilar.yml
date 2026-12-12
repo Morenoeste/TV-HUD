@@ -1,0 +1,57 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: ['**']
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sin imágenes en el repo
+        run: |
+          if git ls-files | grep -Ei '\.(jpe?g|png|webp|gif|cbz|cbr)$'; then
+            echo "::error::Hay imágenes en el repo; deben quedarse solo en el PC."; exit 1
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Compilar
+        run: ./gradlew --no-daemon assembleDebug lintDebug
+
+      - name: Reunir APK
+        run: |
+          mkdir -p salida
+          cp inicio/build/outputs/apk/debug/inicio-debug.apk salida/inicio-hud.apk
+          cp quever/build/outputs/apk/debug/quever-debug.apk salida/quever.apk
+          cp protector/build/outputs/apk/debug/protector-debug.apk salida/protector-hud.apk
+          ls -la salida
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: salida/*.apk
+
+      - name: Publicar en la versión "ultima"
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/claude/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ultima >/dev/null 2>&1 || \
+            gh release create ultima --prerelease --title "Última compilación" \
+              --notes "APK compilados automáticamente. Los scripts de instalación los descargan de aquí."
+          gh release upload ultima salida/*.apk --clobber
+          gh release edit ultima --target "$GITHUB_SHA" \
+            --notes "APK compilados automáticamente desde ${GITHUB_REF_NAME} (${GITHUB_SHA::7}). Los scripts de instalación los descargan de aquí."
