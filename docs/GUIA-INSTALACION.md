@@ -31,7 +31,10 @@ Reactiva el inicio de fábrica (si se desactivó) y lo vuelve a poner, devuelve 
 
 ## Portadas de cómic y sus resúmenes (protector)
 
-- **Imágenes:** solo en tu PC, en `~\TV-HUD-privado\comic\` (nunca en el repo: el `.gitignore` bloquea jpg/png/webp).
+- **Imágenes:** en tu carpeta privada de Dropbox `TV-HUD/Portadas`, sincronizada en el PC (`~\Dropbox\TV-HUD\Portadas`).
+  Si esa carpeta no existe se usa `~\TV-HUD-privado\comic\`; otra ruta: `-Portadas 'D:\ruta'`.
+  Nunca van al repo (el `.gitignore` bloquea jpg/png/webp). El TV no se conecta a Dropbox ni guarda claves ni enlaces:
+  el script las pasa del PC al TV por adb.
   Nómbralas con el número del cómic: `001.jpg`, `002.jpg` … `050.jpg` (sirve también `ASM-1.png`: cuenta el primer número).
   Salen de tus propios cómics (escaneos, fotos o capturas de los que tienes o compraste).
 - **Resúmenes:** `contenido/portadas.txt` (tanda 1: #1 a #50, texto propio). Para editarlos sin tocar el repo,

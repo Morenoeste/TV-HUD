@@ -64,3 +64,10 @@ En reposo (45 s sin tocar el control) el fondo queda quieto y solo se redibuja e
 - `docs/REGISTRO.md`: qué se hizo y en qué orden.
 - `docs/ERRORES.md`: errores conocidos y pendientes para corregir.
 - `scripts/traer-registros.(ps1|sh)`: trae del TV el `registro.txt` de cada app (errores y cierres) y un logcat filtrado.
+
+## Portadas del protector (Dropbox → PC → TV)
+
+Las portadas viven en una carpeta **privada** de Dropbox (`TV-HUD/Portadas`) que Dropbox sincroniza al PC.
+`scripts/subir-contenido.ps1` las toma de ahí por defecto (`~\Dropbox\TV-HUD\Portadas`; otra ruta con `-Portadas`)
+y las pasa al TV por adb junto con los resúmenes (`contenido/portadas.txt`). El TV no se conecta a Dropbox, no guarda
+claves ni usa enlaces públicos, y el repo no contiene imágenes. Nombra cada portada con su número (`001.jpg`…).

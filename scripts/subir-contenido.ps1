@@ -5,7 +5,9 @@
 #                                             (si no existe, se usa contenido\portadas.txt del repo)
 # Las portadas se emparejan con su resumen por el número del nombre: 001.jpg <-> "## 1 | ...".
 # Uso: .\scripts\subir-contenido.ps1 [-Limpiar]   (-Limpiar borra antes las páginas que había en el TV)
-param([switch]$Limpiar)
+# Portadas: por defecto la carpeta de Dropbox sincronizada en este PC (~\Dropbox\TV-HUD\Portadas);
+# si no existe, ~\TV-HUD-privado\comic. Otra ruta: -Portadas 'D:\mis\portadas'. El TV no toca Dropbox.
+param([switch]$Limpiar, [string]$Portadas)
 . "$PSScriptRoot\comun.ps1"
 Conectar
 New-Item -ItemType Directory -Force -Path (Join-Path $Privado 'comic') | Out-Null
@@ -57,7 +59,13 @@ if (Test-Path $res) {
     Info "Resúmenes de portadas subidos ($((Select-String -Path $res -Pattern '^## ').Count) números, desde $res)."
 }
 $n = 0
-Get-ChildItem (Join-Path $Privado 'comic') -File | Where-Object { $_.Extension -match '^\.(jpe?g|png|webp)$' } | Sort-Object Name | ForEach-Object {
+if (-not $Portadas) {
+    $dbx = Join-Path $HOME 'Dropbox\TV-HUD\Portadas'
+    $Portadas = if (Test-Path $dbx) { $dbx } else { Join-Path $Privado 'comic' }
+}
+if (-not (Test-Path $Portadas)) { Fallo "No existe la carpeta de portadas: $Portadas" }
+Info "Portadas desde: $Portadas"
+Get-ChildItem $Portadas -File | Where-Object { $_.Extension -match '^\.(jpe?g|png|webp)$' } | Sort-Object Name | ForEach-Object {
     Subir $P $_.FullName "comic/$($_.Name)"; $n++
 }
-Info "$n páginas de cómic subidas."
+Info "$n portadas subidas."

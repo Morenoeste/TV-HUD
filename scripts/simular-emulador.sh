@@ -148,7 +148,7 @@ if command -v convert >/dev/null; then
   printf 'no soy una imagen' > "$PRIV/comic/pagina-99-danada.jpg"
 fi
 printf '\xEF\xBB\xBF# notas de prueba (con BOM como PowerShell 5.1)\nRegar las plantas\nRevisar el clima de La Ceja\n' > "$PRIV/notas.txt"
-TV_HUD_PRIVADO="$PRIV" bash "$DIR/subir-contenido.sh" > "$OUT/subir-contenido.log" 2>&1 && ok "subir-contenido.sh terminó ($(grep -o 'carpeta [a-z]*' "$OUT/subir-contenido.log" | head -1))" || mal "subir-contenido.sh falló"
+TV_HUD_PRIVADO="$PRIV" TV_HUD_PORTADAS="$PRIV/comic" bash "$DIR/subir-contenido.sh" > "$OUT/subir-contenido.log" 2>&1 && ok "subir-contenido.sh terminó ($(grep -o 'carpeta [a-z]*' "$OUT/subir-contenido.log" | head -1))" || mal "subir-contenido.sh falló"
 SH am start -n io.github.morenoeste.tvhud.protector/.VistaPreviaActivity >/dev/null; sleep 6
 tiene_texto "Regar las plantas" && ok "Notas visibles en el protector (BOM ignorado)" || mal "Las notas no aparecen en el protector"
 ui | grep -q 'text="1 / ' && ok "Páginas de cómic cargadas" || mal "No se cargaron las páginas de cómic"

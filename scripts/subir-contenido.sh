@@ -5,6 +5,8 @@
 #   ~/TV-HUD-privado/portadas.txt           → protector: resumen de cada portada en tarjetas
 #                                             (si no existe, se usa contenido/portadas.txt del repo)
 # Las portadas se emparejan con su resumen por el número del nombre: 001.jpg ↔ "## 1 | ...".
+# Portadas: por defecto ~/Dropbox/TV-HUD/Portadas (carpeta sincronizada en el PC) o, si no existe,
+# ~/TV-HUD-privado/comic. Otra ruta: TV_HUD_PORTADAS=/ruta scripts/subir-contenido.sh. El TV no toca Dropbox.
 # Uso: scripts/subir-contenido.sh [--limpiar]   (--limpiar borra antes las páginas que había en el TV)
 #
 # Destino: /sdcard/Android/data/<app>/files/. Si Android 11 no deja a adb escribir ahí, plan B:
@@ -56,5 +58,9 @@ RES="$PRIVADO/portadas.txt"; [ -f "$RES" ] || RES="$(dirname "$0")/../contenido/
 if [ -f "$RES" ]; then subir "$P" "$RES" portadas.txt; info "Resúmenes de portadas subidos ($(grep -c '^## ' "$RES") números, desde $RES)."; fi
 shopt -s nullglob nocaseglob
 n=0
-for f in "$PRIVADO"/comic/*.{jpg,jpeg,png,webp}; do subir "$P" "$f" "comic/$(basename "$f")"; n=$((n+1)); done
-info "$n páginas de cómic subidas a $P."
+PORTADAS="${TV_HUD_PORTADAS:-}"
+if [ -z "$PORTADAS" ]; then if [ -d "$HOME/Dropbox/TV-HUD/Portadas" ]; then PORTADAS="$HOME/Dropbox/TV-HUD/Portadas"; else PORTADAS="$PRIVADO/comic"; fi; fi
+[ -d "$PORTADAS" ] || fallo "No existe la carpeta de portadas: $PORTADAS"
+info "Portadas desde: $PORTADAS"
+for f in "$PORTADAS"/*.{jpg,jpeg,png,webp}; do subir "$P" "$f" "comic/$(basename "$f")"; n=$((n+1)); done
+info "$n portadas subidas a $P."
