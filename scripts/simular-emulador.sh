@@ -24,6 +24,7 @@ titulo() { printf '\n### %s\n\n' "$*" | tee -a "$RES"; }
 captura() { A exec-out screencap -p > "$OUT/$1.png" 2>/dev/null && nota "captura: $1.png"; }
 ui() { SH uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; SH cat /sdcard/ui.xml; }
 tiene_texto() { ui | grep -q "text=\"$1"; }
+contiene_texto() { ui | grep -q "text=\"[^\"]*$1"; }
 tecla() { for k in "$@"; do SH input keyevent "$k"; sleep 0.4; done; }
 cpu_ticks() { # utime+stime del proceso (en ticks de 1/100 s)
   local pid; pid="$(SH pidof "$1" | awk '{print $1}')"
@@ -152,6 +153,10 @@ SH am start -n io.github.morenoeste.tvhud.protector/.VistaPreviaActivity >/dev/n
 tiene_texto "Regar las plantas" && ok "Notas visibles en el protector (BOM ignorado)" || mal "Las notas no aparecen en el protector"
 ui | grep -q 'text="1 / ' && ok "Páginas de cómic cargadas" || mal "No se cargaron las páginas de cómic"
 captura "06-protector"
+# pagina-01 ↔ "## 1" de contenido/portadas.txt: título y tarjetas apiladas bajo los controles
+contiene_texto "Nace un h" && ok "Resumen de la portada #1 visible (título)" || mal "No aparece el resumen de la portada #1"
+contiene_texto "pleno vuelo la c" && ok "Tarjetas del resumen apiladas bajo los controles" || mal "No aparecen las tarjetas del resumen"
+contiene_texto "Pausa" && ok "Controles atrás / pausa / siguiente visibles" || mal "No aparecen los controles"
 sleep 20 # calentamiento (JIT/arranque) antes de medir
 CP="$(medir_cpu io.github.morenoeste.tvhud.protector 50)"
 nota "Protector (vista previa, 50 s, incluye 2 cambios de página): ${CP} %"
@@ -160,10 +165,20 @@ tecla KEYCODE_DPAD_UP; sleep 4
 captura "07-protector-rojo-comic"
 tecla KEYCODE_DPAD_RIGHT; sleep 3
 captura "08-protector-pagina-siguiente"
+contiene_texto "El Buitre ataca" && ok "→ pasa a la portada #2 con su resumen" || mal "→ no cambió el resumen a la portada #2"
+tecla KEYCODE_DPAD_CENTER; sleep 2
+contiene_texto "Continuar" && ok "OK pone en pausa (el control cambia a Continuar)" || mal "OK no pausó"
+tecla KEYCODE_DPAD_LEFT; sleep 3
+contiene_texto "Nace un h" && ok "← vuelve a la portada #1" || mal "← no volvió a la portada #1"
+captura "08b-protector-pausa"
+tecla KEYCODE_MEDIA_PLAY_PAUSE; sleep 2
+contiene_texto "Pausa" && ok "⏯ reanuda" || mal "⏯ no reanudó"
 tecla KEYCODE_BACK; sleep 2
 # Protector real (DreamService) mediante Somnambulator
 SH am start -n com.android.systemui/.Somnambulator >/dev/null 2>&1; sleep 6
 if SH dumpsys dreams | grep -q "tvhud.protector"; then ok "El sistema arrancó Protector HUD como protector de pantalla"; captura "09-protector-real"
+  tecla KEYCODE_DPAD_RIGHT; sleep 3
+  SH dumpsys dreams | grep -q "tvhud.protector" && ok "En el protector real → pasa portada sin cerrarlo" || mal "→ cerró el protector real"
   sleep 20; CD="$(medir_cpu io.github.morenoeste.tvhud.protector 40)"
   nota "Protector real (DreamService, 40 s): ${CD} %"
   if [ "$CD" != NA ] && awk -v c="$CD" 'BEGIN{exit !(c <= 5)}'; then ok "CPU del protector real ${CD} % ≤ 5 %"; else mal "CPU del protector real ${CD} % > 5 %"; fi

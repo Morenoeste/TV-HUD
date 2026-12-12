@@ -28,9 +28,10 @@ import io.github.morenoeste.tvhud.comun.Registro;
 import io.github.morenoeste.tvhud.comun.Tema;
 
 /**
- * HUD del protector: reloj y clima a la izquierda, página de cómic a la derecha
- * (desplazamiento lento de arriba abajo en páginas altas) y notas abajo.
- * Las páginas se leen de /sdcard/Android/data/&lt;paquete&gt;/files/comic/ (jpg, png, webp),
+ * HUD del protector: reloj, clima y notas a la izquierda; portada de cómic al centro; a la derecha
+ * los controles (retroceder, pausa/continuar, avanzar) y debajo el resumen de esa portada en
+ * tarjetas apiladas (files/portadas.txt, ver {@link Resumenes}).
+ * Las portadas se leen de /sdcard/Android/data/&lt;paquete&gt;/files/comic/ (jpg, png, webp),
  * en orden alfabético. No van en el repositorio: se suben desde el PC.
  */
 public class VistaProtector extends FrameLayout {
@@ -49,6 +50,10 @@ public class VistaProtector extends FrameLayout {
     private final FondoClimaView fondo;
     private final LinearLayout hud;
     private final TextView tHora, tFecha, tTemp, tDesc, tNota, tPagina;
+    private final TextView cAtras, cPausa, cAdelante, tTitulo;
+    private final LinearLayout pilaTarjetas;
+    private java.util.Map<Integer, Resumenes.Ficha> fichas = new java.util.HashMap<>();
+    private boolean pausado = false;
     private final ImageView[] paginas = new ImageView[2];
     private int visible = 0;
     private final FrameLayout marco;
@@ -100,7 +105,7 @@ public class VistaProtector extends FrameLayout {
         izq.setGravity(Gravity.BOTTOM);
         hud.addView(izq, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        tHora = Hud.texto(c, 96, Tema.actual().texto, true);
+        tHora = Hud.texto(c, 80, Tema.actual().texto, true);
         tFecha = Hud.texto(c, 22, Tema.actual().texto, false);
         izq.addView(tHora);
         izq.addView(tFecha);
@@ -137,7 +142,7 @@ public class VistaProtector extends FrameLayout {
         lpN.rightMargin = Hud.dp(c, 32);
         izq.addView(notasPanel, lpN);
 
-        // Columna derecha: página de cómic dentro de un marco de cristal.
+        // Centro: portada de cómic dentro de un marco de cristal.
         marco = new FrameLayout(c);
         marco.setBackground(Hud.panel(c, Color.argb(110, 5, 8, 20), Tema.actual().panelBorde, Tema.actual().comic ? 4 : 2));
         int pm = Hud.dp(c, 8);
@@ -147,7 +152,9 @@ public class VistaProtector extends FrameLayout {
         // Marco con proporción de página de cómic (~2:3) a todo lo alto.
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         int anchoMarco = Math.round((dm.heightPixels - 2f * m) * 0.68f);
-        hud.addView(marco, new LinearLayout.LayoutParams(anchoMarco, -1));
+        LinearLayout.LayoutParams lpM = new LinearLayout.LayoutParams(anchoMarco, -1);
+        lpM.rightMargin = Hud.dp(c, 24);
+        hud.addView(marco, lpM);
         for (int i = 0; i < 2; i++) {
             ImageView iv = new ImageView(c);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -159,17 +166,106 @@ public class VistaProtector extends FrameLayout {
         tPagina.setGravity(Gravity.CENTER);
         tPagina.setPadding(p, p, p, p);
         marco.addView(tPagina, new LayoutParams(-1, -2, Gravity.BOTTOM));
+
+        // Derecha: controles y, debajo, el resumen de la portada en tarjetas apiladas.
+        LinearLayout der = new LinearLayout(c);
+        der.setOrientation(LinearLayout.VERTICAL);
+        hud.addView(der, new LinearLayout.LayoutParams(0, -1, 1.15f));
+
+        LinearLayout controles = new LinearLayout(c);
+        controles.setOrientation(LinearLayout.HORIZONTAL);
+        controles.setGravity(Gravity.CENTER);
+        controles.setBackground(Hud.panelDenso(c));
+        int pc = Hud.dp(c, 10);
+        controles.setPadding(pc, pc, pc, pc);
+        cAtras = control(c, "\u25C0\u25C0  Atrás");
+        cPausa = control(c, "");
+        cAdelante = control(c, "Siguiente  \u25B6\u25B6");
+        controles.addView(cAtras, new LinearLayout.LayoutParams(0, -2, 1f));
+        controles.addView(cPausa, new LinearLayout.LayoutParams(0, -2, 1f));
+        controles.addView(cAdelante, new LinearLayout.LayoutParams(0, -2, 1f));
+        der.addView(controles, new LinearLayout.LayoutParams(-1, -2));
+
+        tTitulo = Hud.texto(c, 20, Tema.actual().acento, true);
+        tTitulo.setMaxLines(2);
+        tTitulo.setEllipsize(TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams lpT = new LinearLayout.LayoutParams(-1, -2);
+        lpT.topMargin = Hud.dp(c, 14);
+        lpT.bottomMargin = Hud.dp(c, 4);
+        der.addView(tTitulo, lpT);
+
+        pilaTarjetas = new LinearLayout(c);
+        pilaTarjetas.setOrientation(LinearLayout.VERTICAL);
+        der.addView(pilaTarjetas, new LinearLayout.LayoutParams(-1, 0, 1f));
+        pintarPausa();
+    }
+
+    private TextView control(Context c, String texto) {
+        TextView t = Hud.texto(c, 14, Tema.actual().textoSuave, true);
+        t.setGravity(Gravity.CENTER);
+        t.setSingleLine(true);
+        t.setText(texto);
+        return t;
+    }
+
+    private void pintarPausa() {
+        cPausa.setText(pausado ? "\u25B6  Continuar" : "\u2016  Pausa");
+        cPausa.setTextColor(pausado ? Tema.actual().acento : Tema.actual().textoSuave);
+    }
+
+    /** Pausa o reanuda el paso automático de portadas. */
+    public void alternarPausa() {
+        pausado = !pausado;
+        h.removeCallbacks(paginaTic);
+        if (!pausado) h.postDelayed(paginaTic, CADA_PAGINA);
+        pintarPausa();
+        Registro.info(getContext(), "Protector: " + (pausado ? "pausa" : "continuar"));
+    }
+
+    public boolean estaPausado() { return pausado; }
+
+    /** Título y tarjetas de la portada actual; entran escalonadas (animación corta, una vez por portada). */
+    private void pintarResumen(File portada) {
+        int n = Resumenes.numeroDe(portada.getName());
+        Resumenes.Ficha f = fichas.get(n);
+        String base = portada.getName().replaceFirst("\\.[^.]+$", "");
+        if (f == null) {
+            tTitulo.setText(n >= 0 ? "#" + n : base);
+        } else {
+            tTitulo.setText("#" + f.numero + (f.titulo.isEmpty() ? "" : "  \u00B7  " + f.titulo));
+        }
+        pilaTarjetas.removeAllViews();
+        List<String> lineas = f != null && !f.tarjetas.isEmpty() ? f.tarjetas
+                : java.util.Collections.singletonList("Sin resumen para esta portada. Escríbelo en portadas.txt (en el PC) y súbelo con subir-contenido.");
+        Context c = getContext();
+        int p = Hud.dp(c, 12);
+        for (int i = 0; i < lineas.size(); i++) {
+            TextView t = Hud.texto(c, 15, Tema.actual().texto, false);
+            t.setText(lineas.get(i));
+            t.setMaxLines(3);
+            t.setEllipsize(TextUtils.TruncateAt.END);
+            t.setBackground(Hud.panel(c));
+            t.setPadding(p + Hud.dp(c, 4), p, p, p);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.topMargin = Hud.dp(c, 8);
+            pilaTarjetas.addView(t, lp);
+            t.setAlpha(0f);
+            t.setTranslationY(Hud.dp(c, 14));
+            t.animate().alpha(1f).translationY(0).setStartDelay(120L * i).setDuration(300).start();
+        }
     }
 
     public void iniciar() {
         pintarClima(Clima.guardado(getContext()));
         archivos = listarPaginas();
         notas = Notas.leer(getContext());
+        fichas = Resumenes.leer(getContext());
         fondo.setFps(FPS_FONDO);
         fondo.setAnimar(true);
         h.post(relojTic);
         h.post(climaTic);
-        h.post(paginaTic);
+        mostrarPagina(0);
+        if (!pausado) h.postDelayed(paginaTic, CADA_PAGINA);
         h.post(notaTic);
         h.postDelayed(desplazarTic, CADA_DESPLAZAR);
     }
@@ -183,9 +279,9 @@ public class VistaProtector extends FrameLayout {
         }
     }
 
-    public void siguientePagina() { h.removeCallbacks(paginaTic); mostrarPagina(indice + 1); h.postDelayed(paginaTic, CADA_PAGINA); }
+    public void siguientePagina() { h.removeCallbacks(paginaTic); mostrarPagina(indice + 1); if (!pausado) h.postDelayed(paginaTic, CADA_PAGINA); }
 
-    public void paginaAnterior() { h.removeCallbacks(paginaTic); mostrarPagina(indice - 1); h.postDelayed(paginaTic, CADA_PAGINA); }
+    public void paginaAnterior() { h.removeCallbacks(paginaTic); mostrarPagina(indice - 1); if (!pausado) h.postDelayed(paginaTic, CADA_PAGINA); }
 
     /** Páginas de la carpeta externa y de la interna (plan B de subir-contenido), sin repetir nombres. */
     private List<File> listarPaginas() {
@@ -205,7 +301,9 @@ public class VistaProtector extends FrameLayout {
 
     private void mostrarPagina(int nuevo) {
         if (archivos.isEmpty()) {
-            tPagina.setText("Sin páginas de cómic.\nSúbelas desde el PC con scripts/subir-contenido");
+            tPagina.setText("Sin portadas.\nSúbelas desde el PC con scripts/subir-contenido");
+            tTitulo.setText("");
+            pilaTarjetas.removeAllViews();
             return;
         }
         indice = ((nuevo % archivos.size()) + archivos.size()) % archivos.size();
@@ -222,6 +320,7 @@ public class VistaProtector extends FrameLayout {
             return;
         }
         tPagina.setText(archivos.size() > 1 ? (indice + 1) + " / " + archivos.size() : "");
+        pintarResumen(archivos.get(indice));
 
         ImageView sale = paginas[visible];
         visible = 1 - visible;

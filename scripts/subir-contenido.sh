@@ -2,6 +2,9 @@
 # Sube páginas de cómic y notas desde ~/TV-HUD-privado (solo en el PC, nunca en el repo):
 #   ~/TV-HUD-privado/comic/*.jpg|png|webp   → protector
 #   ~/TV-HUD-privado/notas.txt              → inicio y protector (una nota por línea)
+#   ~/TV-HUD-privado/portadas.txt           → protector: resumen de cada portada en tarjetas
+#                                             (si no existe, se usa contenido/portadas.txt del repo)
+# Las portadas se emparejan con su resumen por el número del nombre: 001.jpg ↔ "## 1 | ...".
 # Uso: scripts/subir-contenido.sh [--limpiar]   (--limpiar borra antes las páginas que había en el TV)
 #
 # Destino: /sdcard/Android/data/<app>/files/. Si Android 11 no deja a adb escribir ahí, plan B:
@@ -49,6 +52,8 @@ fi
 subir "$P" "$PRIVADO/notas.txt" notas.txt
 subir "$I" "$PRIVADO/notas.txt" notas.txt
 info "Notas subidas."
+RES="$PRIVADO/portadas.txt"; [ -f "$RES" ] || RES="$(dirname "$0")/../contenido/portadas.txt"
+if [ -f "$RES" ]; then subir "$P" "$RES" portadas.txt; info "Resúmenes de portadas subidos ($(grep -c '^## ' "$RES") números, desde $RES)."; fi
 shopt -s nullglob nocaseglob
 n=0
 for f in "$PRIVADO"/comic/*.{jpg,jpeg,png,webp}; do subir "$P" "$f" "comic/$(basename "$f")"; n=$((n+1)); done

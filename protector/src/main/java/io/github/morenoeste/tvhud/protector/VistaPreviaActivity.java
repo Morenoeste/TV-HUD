@@ -7,7 +7,7 @@ import android.view.KeyEvent;
 import io.github.morenoeste.tvhud.comun.Registro;
 import io.github.morenoeste.tvhud.comun.Tema;
 
-/** Muestra el protector como app: ←/→ páginas, ↑/↓ tema, cualquier otra tecla sale. */
+/** Muestra el protector como app: ←/→ portadas, OK o ⏯ pausa/continúa, ↑/↓ tema, cualquier otra tecla sale. */
 public class VistaPreviaActivity extends Activity {
     private VistaProtector vista;
 
@@ -25,8 +25,7 @@ public class VistaPreviaActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) { vista.siguientePagina(); return true; }
-        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) { vista.paginaAnterior(); return true; }
+        if (Controles.manejar(vista, keyCode)) return true;
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
             Tema.guardar(this, Tema.cargar(this).siguiente()); // cambia el tema y redibuja
             recreate();

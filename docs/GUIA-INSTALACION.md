@@ -28,3 +28,14 @@ Reactiva el inicio de fábrica (si se desactivó) y lo vuelve a poner, devuelve 
 
 ## 4. Si algo falla
 `.\scripts\traer-registros.ps1` trae los registros de las apps a `~\TV-HUD-respaldos\registros\`; anota el error en `docs/ERRORES.md`.
+
+## Portadas de cómic y sus resúmenes (protector)
+
+- **Imágenes:** solo en tu PC, en `~\TV-HUD-privado\comic\` (nunca en el repo: el `.gitignore` bloquea jpg/png/webp).
+  Nómbralas con el número del cómic: `001.jpg`, `002.jpg` … `050.jpg` (sirve también `ASM-1.png`: cuenta el primer número).
+  Salen de tus propios cómics (escaneos, fotos o capturas de los que tienes o compraste).
+- **Resúmenes:** `contenido/portadas.txt` (tanda 1: #1 a #50, texto propio). Para editarlos sin tocar el repo,
+  copia ese archivo a `~\TV-HUD-privado\portadas.txt`: si existe, se usa ese.
+- **Subir al TV:** `.\scripts\subir-contenido.ps1` (con `-Limpiar` borra antes las portadas que había).
+- **En el TV:** ←/→ (o ⏮/⏭) pasan de portada, OK o ⏯ pausan y continúan; debajo de esos controles el resumen
+  aparece en tarjetas apiladas. Cualquier otra tecla cierra el protector.

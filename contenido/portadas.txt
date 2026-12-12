@@ -1,0 +1,305 @@
+# Resúmenes de portadas para el Protector HUD: tanda 1 (#1 a #50).
+# Supuesto: The Amazing Spider-Man, primera serie (1963-1967). Si la tanda es otra serie, se cambian.
+# Texto propio (resúmenes con nuestras palabras, sin copiar diálogos ni textos de terceros). Sin imágenes:
+# las portadas quedan en el PC (TV-HUD-privado\comic) y se suben con subir-contenido.
+# Formato: "## <número> | <título>" y debajo una tarjeta por línea (máximo 5). Borrador: revisar y corregir a gusto.
+
+## 1 | Nace un héroe incomprendido
+Peter Parker intenta ganar dinero con sus poderes y termina mal visto por todos.
+Salva en pleno vuelo la cápsula de John Jameson, hijo del editor del Bugle.
+Aun así, J. Jonah Jameson lo acusa en sus editoriales de ser una amenaza.
+El Camaleón, maestro del disfraz, se hace pasar por él para incriminarlo.
+
+## 2 | El Buitre ataca desde el cielo
+Adrian Toomes, el Buitre, roba a plena luz del día volando sobre la ciudad.
+Peter vende por primera vez fotos del héroe al Daily Bugle.
+Un aparato propio bloquea las alas del villano y lo deja en tierra.
+Segunda historia: el Fabricante esconde un plan extraterrestre tras un taller.
+
+## 3 | Primer duelo con el Doctor Octopus
+Un accidente fusiona al científico Otto Octavius con sus brazos mecánicos.
+Spider-Man pierde el primer combate y piensa en colgar el traje.
+Una charla de la Antorcha Humana en el colegio le devuelve las ganas.
+En la revancha usa ingenio y un químico para vencer a los tentáculos.
+
+## 4 | El Hombre de Arena
+Flint Marko puede volverse arena y se cuela por cualquier rendija.
+El traje se rompe y Peter tiene que pelear con un disfraz improvisado.
+La batalla termina dentro de Midtown High, entre pasillos y laboratorios.
+Una aspiradora industrial atrapa al villano en un recipiente.
+
+## 5 | Doom contra Spider-Man
+El Doctor Doom busca aliarse con Spider-Man o quitárselo de encima.
+Flash Thompson se disfraza del héroe para asustar a Peter.
+Doom confunde a Flash con el verdadero y lo secuestra.
+Peter tiene que rescatar a su peor bully sin delatar quién es.
+
+## 6 | El Lagarto
+Viaje a los pantanos de Florida tras la pista de un monstruo reptil.
+El Lagarto es Curt Connors, científico que perdió un brazo.
+Su suero para regenerarlo lo convirtió en criatura salvaje.
+Spider-Man prepara un antídoto y le devuelve su forma humana.
+
+## 7 | Regresa el Buitre
+Toomes se escapa de prisión y vuelve con alas mejoradas.
+Le roba la nómina al propio Bugle y humilla a Jameson.
+Peter construye un inversor para cortar el poder de vuelo.
+Crece el coqueteo de Peter con Betty Brant, la secretaria del diario.
+
+## 8 | El Cerebro Viviente y la Antorcha
+Un robot calculador promete descubrir quién es Spider-Man.
+El robot se descontrola en el colegio mientras Peter pelea con Flash.
+Peter por fin le gana a Flash en el gimnasio, guantes de por medio.
+Segunda historia: choque y desafío con la Antorcha Humana.
+
+## 9 | El hombre llamado Electro
+Max Dillon, un liniero, queda cargado de electricidad tras un rayo.
+Electro roba bancos y la ciudad culpa a Spider-Man.
+La tía May enferma y Peter necesita dinero con urgencia.
+Gana el duelo apagando a Electro con agua de una manguera.
+
+## 10 | Los Enforcers y el Gran Hombre
+Una banda de matones con jefe oculto, el Gran Hombre, se toma el crimen.
+Ox, Montana y Fancy Dan ponen contra las cuerdas al héroe.
+Betty Brant tiene un problema de deudas que la amenaza.
+Al quitar la máscara aparece alguien del propio Bugle.
+
+## 11 | Vuelve Octopus
+El Doctor Octopus sale libre y planea un golpe con un preso.
+Betty viaja a Filadelfia por asuntos de su hermano Bennett.
+Bennett muere en medio del tiroteo con el villano.
+Betty culpa a Spider-Man y Peter carga con esa tristeza.
+
+## 12 | Desenmascarado por Octopus
+Peter enferma con un virus y pierde casi toda la fuerza.
+Octopus secuestra a Betty para atraer a Spider-Man.
+Desenmascarado ante todos, nadie cree que ese chico sea el héroe.
+Recupera fuerzas a tiempo y gana la revancha.
+
+## 13 | El amenazante Mysterio
+Mysterio usa ilusiones y humo para cometer crímenes como Spider-Man.
+La policía y Jameson se le van encima al verdadero héroe.
+Peter descubre los trucos de efectos especiales del villano.
+Lo deja hablando y graba su confesión para limpiar su nombre.
+
+## 14 | El Duende Verde
+Aparece un villano en planeador con bombas calabaza y risas.
+Arma una trampa con los Enforcers y un rodaje de película.
+En una cueva del desierto el Hulk se mete en la pelea.
+El Duende escapa: su identidad queda como gran misterio.
+
+## 15 | Kraven el Cazador
+El Camaleón trae a Kraven para cazar a Spider-Man.
+Kraven ya ha cazado bestias en todo el mundo y busca su mejor presa.
+Usa trucos, pociones y trampas para dejar al héroe débil.
+Spider-Man lo vence con astucia y lo deporta en barco.
+
+## 16 | Spider-Man y Daredevil contra el Circo
+El Maestro de Ceremonias hipnotiza al público de un circo.
+Spider-Man cae en el trance y queda a merced del villano.
+Daredevil, inmune por su ceguera, entra a ayudar.
+Juntos desarman al Circo del Crimen.
+
+## 17 | Vuelve el Duende Verde
+El Duende reta a Spider-Man en un acto benéfico de la Antorcha.
+La Antorcha Humana se mete en la pelea sin que nadie lo pida.
+En plena batalla la tía May sufre un infarto.
+Peter abandona el combate y todos creen que huyó.
+
+## 18 | ¿El fin de Spider-Man?
+Spider-Man evita las peleas mientras la tía May se recupera.
+Jameson lo tilda de cobarde y la ciudad le da la espalda.
+Peter se debate entre la familia y la responsabilidad.
+El Hombre de Arena regresa y deja la historia en suspenso.
+
+## 19 | Spidey vuelve a pelear
+Regresa con todo contra el Hombre de Arena y los Enforcers.
+La Antorcha Humana entra en escena para dar una mano.
+Peter limpia su reputación ante el público.
+La tía May mejora y vuelve la calma a casa.
+
+## 20 | Nace el Escorpión
+Jameson paga un experimento para crear a un cazador de Spider-Man.
+Mac Gargan, un detective, recibe poderes y un traje con cola.
+El Escorpión se vuelve loco y fuera de control.
+Spider-Man lo derrota y Jameson queda en evidencia.
+
+## 21 | El Escarabajo y la Antorcha
+El Escarabajo, villano con armadura, entra en escena.
+Spider-Man se mete con la novia de la Antorcha, Doris Evans.
+Hay pelea entre héroes antes de unir fuerzas.
+Juntos derrotan al Escarabajo.
+
+## 22 | El Payaso y sus amos
+El Payaso y su banda de circo vuelven con nuevos trucos.
+Princesa Python y su serpiente complican la noche.
+Spider-Man pelea contra varios a la vez, al estilo de un número de circo.
+Al final la banda termina enredada en telaraña.
+
+## 23 | El Duende y los gánsteres
+El Duende Verde quiere ser el jefe de todo el hampa.
+Frederick Foswell, ya libre, regresa al Bugle.
+Spider-Man se mete entre el Duende y las mafias.
+El Duende huye y deja planes en pausa.
+
+## 24 | Spider-Man enloquece
+Peter empieza a ver visiones absurdas y duda de su mente.
+Un psiquiatra le ofrece ayuda y le pide quitarse la máscara.
+El doctor es en realidad Mysterio, con trucos de efectos.
+Peter descubre el engaño justo a tiempo.
+
+## 25 | El Matador de Arañas
+Un científico construye un robot para cazar a Spider-Man.
+Jameson lo maneja a distancia con gusto.
+Se menciona a Mary Jane, pero no se le ve la cara.
+Spider-Man desarma al robot y vuelve la calma.
+
+## 26 | El hombre de la máscara del Crime-Master
+Aparece el Crime-Master, otro aspirante a rey del hampa.
+El Duende Verde y él chocan en una guerra de bandas.
+Spider-Man queda atrapado entre los dos.
+Termina con un cliffhanger de máscaras y sospechas.
+
+## 27 | ¡Devuélvanme mi Duende!
+Spider-Man tiene que escapar de una trampa doble.
+El Crime-Master queda desenmascarado y cae.
+El Duende escapa otra vez sin revelar quién es.
+Jameson y Foswell siguen la noticia de cerca.
+
+## 28 | El Hombre Fundido
+Un accidente con una aleación cubre de metal a Mark Raxton.
+El Hombre Fundido usa su fuerza para robar.
+Peter se gradúa de secundaria con todo y pelea.
+Spider-Man lo vence y sigue a la universidad.
+
+## 29 | Vuelve el Escorpión
+El Escorpión escapa y busca venganza contra Jameson.
+Spider-Man se mide otra vez con el villano de la cola.
+La pelea es dura y con mucha acción.
+Gana con astucia y Jameson queda sin palabras.
+
+## 30 | Las garras del Gato
+Un ladrón con garras irrumpe en la ciudad.
+Spider-Man persigue sus pistas mientras se acerca la universidad.
+Peter tiene más líos personales que nunca.
+Atrapa al ladrón sin perder la cabeza.
+
+## 31 | Si este es mi destino
+Peter entra a Empire State University y conoce a Gwen Stacy y Harry Osborn.
+Un misterioso Maestro Planificador roba equipos científicos.
+La tía May se desmaya y llega al hospital.
+Comienza una trilogía clásica.
+
+## 32 | El hombre en la sombra
+La tía May necesita una cura rara para salvarse.
+La sangre que Peter le donó tiene algo que la afecta.
+El Maestro Planificador es el Doctor Octopus.
+Peter busca el suero mientras Octopus se interpone.
+
+## 33 | El capítulo final
+Spider-Man queda atrapado bajo una máquina gigantesca.
+Piensa en la tía May y saca fuerzas imposibles para levantarla.
+Recupera el suero y lo lleva al hospital.
+La tía May sana y Peter vuelve a casa agotado.
+
+## 34 | El regreso de Kraven
+Kraven vuelve más preparado para capturar a Spider-Man.
+Esta vez convierte la ciudad en su coto de caza.
+Peter usa ingenio contra la fuerza del cazador.
+Kraven pierde otra vez y se va con orgullo herido.
+
+## 35 | Vuelve el Hombre Fundido
+El Hombre Fundido escapa y busca dinero fácil.
+Spider-Man lo enfrenta en una pelea a fondo.
+Peter sigue con líos en la universidad con Gwen y Harry.
+El villano termina atrapado otra vez.
+
+## 36 | Cuando cae un meteorito
+Un hombre gana poderes tras estudiar un meteorito.
+Se hace llamar el Saqueador y roba sin control.
+Spider-Man lo persigue y lo neutraliza.
+Peter sigue lidiando con malentendidos en la universidad.
+
+## 37 | Una vez sobre robots
+Un profesor encarcelado busca venganza contra su ex socio.
+El socio es Norman Osborn, padre de Harry.
+Robots salen a cazar a Osborn y Spider-Man interviene.
+El misterio del Duende Verde empieza a apuntar a alguien cercano.
+
+## 38 | Solo un tipo llamado Joe
+Un boxeador tiene un accidente que le da fuerza enorme.
+Joe Smith pasa de pobre a peligroso por error.
+Spider-Man lo detiene antes de que alguien salga herido.
+Betty Brant se aleja de Peter y deja el Bugle.
+
+## 39 | Cómo el Duende atrapó a Spidey
+El Duende Verde descubre la identidad secreta de Peter.
+Lo secuestra y le revela quién es: Norman Osborn.
+Peter, con la máscara caída, queda a merced del villano.
+Inicia otra era de la serie.
+
+## 40 | Gana el Duende
+Norman cuenta cómo nació el Duende y su obsesión con el poder.
+La pelea entre ambos es dura y sin piedad.
+Una explosión deja a Norman sin memoria.
+Peter guarda el secreto para proteger a Harry.
+
+## 41 | El Rinoceronte
+Un hombre con armadura de rinoceronte es pura fuerza bruta.
+El Rinoceronte busca secuestrar a John Jameson.
+Spider-Man usa una mezcla química para frenar su armadura.
+Peter empieza a salir más con Gwen.
+
+## 42 | La tercera vez es la vencida
+Peter conoce en persona a Mary Jane Watson.
+John Jameson se transforma con poderes de esporas espaciales.
+Spider-Man tiene que detenerlo antes de que se haga daño.
+La sonrisa de Mary Jane se vuelve inolvidable.
+
+## 43 | Rino otra vez
+El Rinoceronte vuelve con armadura nueva y más fuerte.
+Spider-Man prueba una solución para desarmar la piel blindada.
+Gwen y Mary Jane empiezan a competir sin decirlo.
+Peter gana y la ciudad respira.
+
+## 44 | Donde reina el Lagarto
+Curt Connors vuelve a transformarse en el Lagarto.
+La criatura tiene planes de conquistar con reptiles.
+Spider-Man vuelve a buscar el antídoto.
+La familia de Connors está en peligro.
+
+## 45 | Spidey vence al Lagarto
+La pelea contra el Lagarto se pone dura.
+Peter prepara el suero en pleno combate.
+Connors recupera su forma humana.
+La familia vuelve a estar a salvo.
+
+## 46 | El Shocker
+Un ladrón con guantes vibratorios se vuelve una amenaza.
+El Shocker hace temblar las paredes de los bancos.
+Spider-Man resiste sus ondas con su agilidad.
+Tras la pelea, Peter sigue haciendo malabares entre clases, trabajo y la tía May.
+
+## 47 | En las manos de Kraven
+Kraven vuelve y va tras Spider-Man otra vez.
+Flash Thompson se va al ejército y hay fiesta de despedida.
+Peter se ve en aprietos entre la fiesta y el villano.
+Kraven pierde y se va humillado.
+
+## 48 | El ala del Buitre
+Un ladrón llamado Blackie Drago se roba el traje del Buitre.
+El nuevo Buitre es más joven y más rápido.
+Spider-Man está enfermo con gripe y pelea débil.
+La primera pelea la pierde, pero no se rinde.
+
+## 49 | De Kraven al Buitre
+Kraven y el nuevo Buitre quieren a Spider-Man.
+Los dos villanos se pelean entre sí también.
+Spider-Man aprovecha la confusión.
+Gana a ambos con una estrategia inteligente.
+
+## 50 | Spider-Man nunca más
+Peter decide dejar de ser Spider-Man y tira el traje a la basura.
+Jameson celebra en el Bugle.
+El Kingpin aprovecha y toma el control del crimen.
+Peter recuerda a su tío Ben y vuelve a ponerse el traje.

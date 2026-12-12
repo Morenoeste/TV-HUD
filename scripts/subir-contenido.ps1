@@ -1,6 +1,9 @@
 ﻿# Sube páginas de cómic y notas desde ~\TV-HUD-privado (solo en el PC, nunca en el repo):
 #   ~\TV-HUD-privado\comic\*.jpg|png|webp  -> protector
 #   ~\TV-HUD-privado\notas.txt             -> inicio y protector (una nota por línea)
+#   ~\TV-HUD-privado\portadas.txt          -> protector: resumen de cada portada en tarjetas
+#                                             (si no existe, se usa contenido\portadas.txt del repo)
+# Las portadas se emparejan con su resumen por el número del nombre: 001.jpg <-> "## 1 | ...".
 # Uso: .\scripts\subir-contenido.ps1 [-Limpiar]   (-Limpiar borra antes las páginas que había en el TV)
 param([switch]$Limpiar)
 . "$PSScriptRoot\comun.ps1"
@@ -47,6 +50,12 @@ if ($Limpiar) {
 Subir $P $notas 'notas.txt'
 Subir $I $notas 'notas.txt'
 Info 'Notas subidas.'
+$res = Join-Path $Privado 'portadas.txt'
+if (-not (Test-Path $res)) { $res = Join-Path $PSScriptRoot '..\contenido\portadas.txt' }
+if (Test-Path $res) {
+    Subir $P $res 'portadas.txt'
+    Info "Resúmenes de portadas subidos ($((Select-String -Path $res -Pattern '^## ').Count) números, desde $res)."
+}
 $n = 0
 Get-ChildItem (Join-Path $Privado 'comic') -File | Where-Object { $_.Extension -match '^\.(jpe?g|png|webp)$' } | Sort-Object Name | ForEach-Object {
     Subir $P $_.FullName "comic/$($_.Name)"; $n++
