@@ -224,7 +224,7 @@ public class VistaProtector extends FrameLayout {
 
     public boolean estaPausado() { return pausado; }
 
-    /** Título y tarjetas de la portada actual; entran escalonadas (animación corta, una vez por portada). */
+    /** Título y tarjetas de la portada actual; la pila entra con un fundido corto (una vez por portada). */
     private void pintarResumen(File portada) {
         int n = Resumenes.numeroDe(portada.getName());
         Resumenes.Ficha f = fichas.get(n);
@@ -249,10 +249,13 @@ public class VistaProtector extends FrameLayout {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.topMargin = Hud.dp(c, 8);
             pilaTarjetas.addView(t, lp);
-            t.setAlpha(0f);
-            t.setTranslationY(Hud.dp(c, 14));
-            t.animate().alpha(1f).translationY(0).setStartDelay(120L * i).setDuration(300).start();
         }
+        // Una sola animación para toda la pila, en capa de hardware: la escalonada por tarjeta
+        // subió la CPU del protector a 5,1 % en el emulador.
+        pilaTarjetas.animate().cancel();
+        pilaTarjetas.setAlpha(0f);
+        pilaTarjetas.setTranslationY(Hud.dp(c, 10));
+        pilaTarjetas.animate().alpha(1f).translationY(0).setDuration(350).withLayer().start();
     }
 
     public void iniciar() {
@@ -329,8 +332,8 @@ public class VistaProtector extends FrameLayout {
         entra.setImageBitmap(bmp);
 
         // Página completa ajustada al marco (proporción de página de cómic: sin paneo, menos CPU).
-        entra.animate().alpha(1f).setDuration(450).start();
-        sale.animate().alpha(0f).setDuration(450).withEndAction(() -> sale.setImageDrawable(null)).start();
+        entra.animate().alpha(1f).setDuration(450).withLayer().start();
+        sale.animate().alpha(0f).setDuration(450).withLayer().withEndAction(() -> sale.setImageDrawable(null)).start();
     }
 
     private Bitmap decodificar(File f, int anchoObjetivo, int altoObjetivo) {
