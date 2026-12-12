@@ -15,14 +15,40 @@ $I = 'io.github.morenoeste.tvhud.inicio'
 # Android 11 no deja a adb crear carpetas en Android/data: que cada app cree las suyas.
 foreach ($paq in $P, $I) { ShTv am broadcast -f 32 -n "$paq/io.github.morenoeste.tvhud.comun.ReceptorPreparar" | Out-Null }
 Start-Sleep -Seconds 2
-ShTv ls "$Data/$P/files/comic" 2>$null | Out-Null
-if ($LASTEXITCODE -ne 0) { Fallo "No existe $Data/$P/files/comic. ¿Está instalado el protector? Corre primero .\scripts\instalar.ps1" }
-if ($Limpiar) { ShTv rm -f "$Data/$P/files/comic/*" | Out-Null; Info 'Páginas anteriores borradas del TV.' }
-A push $notas "$Data/$P/files/notas.txt" | Out-Null
-A push $notas "$Data/$I/files/notas.txt" | Out-Null
+
+# Destino: Android/data/<app>/files; si adb no puede escribir ahí, plan B con run-as (memoria interna).
+$Modo = @{}
+foreach ($paq in $P, $I) {
+    if (ShTv "ls -d $Data/$paq/files 2>/dev/null") { $Modo[$paq] = 'externo' }
+    else {
+        ShTv run-as $paq true 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $Modo[$paq] = 'interno' }
+        else { Aviso "Diagnóstico: $(ShTv "ls -la $Data/ 2>&1 | head -5")"; Fallo "No puedo escribir en la carpeta de $paq (ni en Android/data ni con run-as)." }
+    }
+    Info "${paq}: carpeta $($Modo[$paq])"
+}
+
+function Subir($paq, $origen, $destino) {
+    if ($Modo[$paq] -eq 'externo') { A push $origen "$Data/$paq/files/$destino" | Out-Null }
+    else {
+        $dir = Split-Path $destino -Parent
+        if ($dir) { ShTv run-as $paq mkdir -p "files/$($dir -replace '\\','/')" | Out-Null }
+        # cmd.exe/sh para pasar el archivo binario por la entrada estándar sin que PowerShell lo convierta en texto
+        $d = $destino -replace '\\', '/'
+        if ($IsLinux -or $IsMacOS) { & sh -c "adb -s '$Tv' exec-in ""run-as $paq sh -c 'cat > files/$d'"" < '$origen'" }
+        else { & cmd /c "adb -s $Tv exec-in ""run-as $paq sh -c 'cat > files/$d'"" < ""$origen""" }
+    }
+}
+
+if ($Limpiar) {
+    if ($Modo[$P] -eq 'externo') { ShTv "rm -f $Data/$P/files/comic/*" | Out-Null } else { ShTv run-as $P sh -c "'rm -f files/comic/*'" | Out-Null }
+    Info 'Páginas anteriores borradas del TV.'
+}
+Subir $P $notas 'notas.txt'
+Subir $I $notas 'notas.txt'
 Info 'Notas subidas.'
 $n = 0
 Get-ChildItem (Join-Path $Privado 'comic') -File | Where-Object { $_.Extension -match '^\.(jpe?g|png|webp)$' } | Sort-Object Name | ForEach-Object {
-    A push $_.FullName "$Data/$P/files/comic/" | Out-Null; $n++
+    Subir $P $_.FullName "comic/$($_.Name)"; $n++
 }
 Info "$n páginas de cómic subidas."

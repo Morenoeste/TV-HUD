@@ -73,7 +73,7 @@ titulo "2. Inicio HUD"
 SH monkey -p io.github.morenoeste.tvhud.quever -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4
 SH am start -a android.settings.SETTINGS >/dev/null; sleep 4
 tecla KEYCODE_HOME; sleep 8
-for t in "CONTINUAR VIENDO" "FAVORITAS" "APLICACIONES" "Tema: Cristal claro" "NOTAS" "LA CEJA"; do
+for t in "CONTINUAR VIENDO" "FAVORITAS" "Tema: Cristal claro" "NOTAS" "LA CEJA"; do
   tiene_texto "$t" && ok "Se ve: $t" || mal "No aparece: $t"
 done
 ui > "$OUT/ui-inicio.xml"
@@ -83,6 +83,7 @@ captura "01-inicio-cristal"
 # Recorrer toda la rejilla con el control (busca cierres o focos perdidos).
 tecla KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN KEYCODE_DPAD_DOWN
 captura "02-inicio-desplazado"
+tiene_texto "APLICACIONES" && ok "Al bajar se ve: APLICACIONES" || mal "Al bajar no aparece APLICACIONES"
 tecla KEYCODE_BACK; sleep 1
 ui | grep -q 'focused="true"' && ok "Atrás devuelve el foco arriba (hay vista enfocada)" || mal "Tras Atrás no hay foco"
 # Tema rojo cómic por intent (lo mismo que hace la baldosa Tema)
@@ -132,7 +133,7 @@ if command -v convert >/dev/null; then
   printf 'no soy una imagen' > "$PRIV/comic/pagina-99-danada.jpg"
 fi
 printf '\xEF\xBB\xBF# notas de prueba (con BOM como PowerShell 5.1)\nRegar las plantas\nRevisar el clima de La Ceja\n' > "$PRIV/notas.txt"
-TV_HUD_PRIVADO="$PRIV" bash "$DIR/subir-contenido.sh" > "$OUT/subir-contenido.log" 2>&1 && ok "subir-contenido.sh terminó" || mal "subir-contenido.sh falló"
+TV_HUD_PRIVADO="$PRIV" bash "$DIR/subir-contenido.sh" > "$OUT/subir-contenido.log" 2>&1 && ok "subir-contenido.sh terminó ($(grep -o 'carpeta [a-z]*' "$OUT/subir-contenido.log" | head -1))" || mal "subir-contenido.sh falló"
 SH am start -n io.github.morenoeste.tvhud.protector/.VistaPreviaActivity >/dev/null; sleep 6
 tiene_texto "Regar las plantas" && ok "Notas visibles en el protector (BOM ignorado)" || mal "Las notas no aparecen en el protector"
 ui | grep -q 'text="1 / ' && ok "Páginas de cómic cargadas" || mal "No se cargaron las páginas de cómic"
@@ -184,7 +185,8 @@ if command -v pwsh >/dev/null; then
   else grep -q "DesactivarLauncherOriginal" "$OUT/instalar-ps.log" && ok "Sin desactivar, instalar.ps1 avisa y propone -DesactivarLauncherOriginal" || mal "instalar.ps1 no explicó qué hacer"; fi
   ORIG_PKG="${HOME_ORIGINAL%%/*}"
   TV_HUD_PRIVADO="$PRIV" pwsh -NoProfile -File "$DIR/subir-contenido.ps1" > "$OUT/subir-contenido-ps.log" 2>&1 && ok "subir-contenido.ps1 terminó" || mal "subir-contenido.ps1 falló"
-  SH ls /sdcard/Android/data/io.github.morenoeste.tvhud.protector/files/comic | grep -q pagina-01 && ok "subir-contenido.ps1 copió las páginas" || mal "subir-contenido.ps1 no copió las páginas"
+  { SH ls /sdcard/Android/data/io.github.morenoeste.tvhud.protector/files/comic 2>/dev/null; SH run-as io.github.morenoeste.tvhud.protector ls files/comic 2>/dev/null; } | grep -q pagina-01 \
+    && ok "subir-contenido.ps1 copió las páginas" || mal "subir-contenido.ps1 no copió las páginas"
   pwsh -NoProfile -File "$DIR/restaurar.ps1" > "$OUT/restaurar-ps.log" 2>&1 && ok "restaurar.ps1 terminó y se verificó" || mal "restaurar.ps1 dejó diferencias (ver restaurar-ps.log)"
   SH pm list packages -d | grep -q "package:$ORIG_PKG\$" && mal "El launcher original quedó desactivado" || ok "Launcher original activo"
   H="$(SH cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"

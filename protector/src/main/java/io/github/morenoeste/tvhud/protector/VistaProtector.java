@@ -16,7 +16,6 @@ import android.widget.TextView;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -188,18 +187,20 @@ public class VistaProtector extends FrameLayout {
 
     public void paginaAnterior() { h.removeCallbacks(paginaTic); mostrarPagina(indice - 1); h.postDelayed(paginaTic, CADA_PAGINA); }
 
+    /** Páginas de la carpeta externa y de la interna (plan B de subir-contenido), sin repetir nombres. */
     private List<File> listarPaginas() {
-        List<File> lista = new ArrayList<>();
-        File dir = getContext().getExternalFilesDir("comic");
-        File[] fs = dir == null ? null : dir.listFiles();
-        if (fs != null) {
-            Arrays.sort(fs);
+        java.util.TreeMap<String, File> porNombre = new java.util.TreeMap<>();
+        for (File dir : new File[]{getContext().getExternalFilesDir("comic"), new File(getContext().getFilesDir(), "comic")}) {
+            File[] fs = dir == null ? null : dir.listFiles();
+            if (fs == null) continue;
             for (File f : fs) {
                 String n = f.getName().toLowerCase(Locale.ROOT);
-                if (f.isFile() && (n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp"))) lista.add(f);
+                if (f.isFile() && (n.endsWith(".jpg") || n.endsWith(".jpeg") || n.endsWith(".png") || n.endsWith(".webp"))) {
+                    porNombre.put(f.getName(), f);
+                }
             }
         }
-        return lista;
+        return new ArrayList<>(porNombre.values());
     }
 
     private void mostrarPagina(int nuevo) {

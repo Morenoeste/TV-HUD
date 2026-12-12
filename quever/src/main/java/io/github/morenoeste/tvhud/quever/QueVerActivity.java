@@ -89,7 +89,7 @@ public class QueVerActivity extends Activity {
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setGravity(Gravity.CENTER_HORIZONTAL);
-        panel.setBackground(Hud.panel(this));
+        panel.setBackground(Hud.panelDenso(this));
         int p = Hud.dp(this, 28);
         panel.setPadding(p, p, p, p);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Hud.dp(this, 760), -2, Gravity.CENTER);

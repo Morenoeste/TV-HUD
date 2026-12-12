@@ -16,9 +16,15 @@ import java.util.List;
 public final class Notas {
     private Notas() {}
 
+    /**
+     * notas.txt en la carpeta externa de la app o, si adb no pudo escribir ahí (Android 11),
+     * en la interna (scripts/subir-contenido usa run-as como plan B). Gana la más reciente.
+     */
     public static File archivo(Context ctx) {
-        File dir = ctx.getExternalFilesDir(null);
-        return dir == null ? null : new File(dir, "notas.txt");
+        File externo = ctx.getExternalFilesDir(null) == null ? null : new File(ctx.getExternalFilesDir(null), "notas.txt");
+        File interno = new File(ctx.getFilesDir(), "notas.txt");
+        if (externo != null && externo.isFile() && (!interno.isFile() || externo.lastModified() >= interno.lastModified())) return externo;
+        return interno.isFile() ? interno : externo;
     }
 
     public static final String SIN_NOTAS = "Sin notas todavía. Súbelas desde el PC con scripts/subir-contenido.";

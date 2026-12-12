@@ -11,7 +11,7 @@ import android.graphics.Color;
 public enum Tema {
     CRISTAL_CLARO("cristal_claro", "Cristal claro",
             Color.argb(64, 255, 255, 255), Color.argb(110, 255, 255, 255), 1,
-            Color.argb(150, 127, 227, 255), Color.WHITE, 3,
+            Color.argb(190, 43, 108, 255), Color.WHITE, 3,
             Color.parseColor("#F7FAFF"), Color.parseColor("#D3DDEE"),
             Color.parseColor("#7FE3FF"), Color.parseColor("#E23636"), false),
     ROJO_COMIC("rojo_comic", "Rojo cómic",

@@ -33,6 +33,12 @@ public final class Hud {
         return panel(c, t.panel, t.panelBorde, t.panelBordeDp);
     }
 
+    /** Panel grande con más cuerpo (diálogos): en cristal claro oscurece lo de atrás para leer mejor. */
+    public static GradientDrawable panelDenso(Context c) {
+        Tema t = Tema.actual();
+        return t.comic ? panel(c) : panel(c, Color.argb(165, 12, 18, 40), t.panelBorde, t.panelBordeDp);
+    }
+
     public static GradientDrawable panel(Context c, int relleno, int borde, int grosorDp) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(relleno);

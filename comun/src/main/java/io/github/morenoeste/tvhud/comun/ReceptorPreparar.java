@@ -14,6 +14,8 @@ public class ReceptorPreparar extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         ctx.getExternalFilesDir(null);
         ctx.getExternalFilesDir("comic");
+        //noinspection ResultOfMethodCallIgnored
+        new java.io.File(ctx.getFilesDir(), "comic").mkdirs();
         Registro.info(ctx, "Carpetas preparadas para subir contenido");
     }
 }
