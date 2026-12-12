@@ -137,8 +137,9 @@ SH am start -n io.github.morenoeste.tvhud.protector/.VistaPreviaActivity >/dev/n
 tiene_texto "Regar las plantas" && ok "Notas visibles en el protector (BOM ignorado)" || mal "Las notas no aparecen en el protector"
 ui | grep -q 'text="1 / ' && ok "Páginas de cómic cargadas" || mal "No se cargaron las páginas de cómic"
 captura "06-protector"
-CP="$(medir_cpu io.github.morenoeste.tvhud.protector 30)"
-nota "Protector (vista previa, 30 s, incluye un cambio de página): ${CP} %"
+sleep 20 # calentamiento (JIT/arranque) antes de medir
+CP="$(medir_cpu io.github.morenoeste.tvhud.protector 50)"
+nota "Protector (vista previa, 50 s, incluye 2 cambios de página): ${CP} %"
 if [ "$CP" != NA ] && awk -v c="$CP" 'BEGIN{exit !(c <= 5)}'; then ok "CPU del protector ${CP} % ≤ 5 %"; else mal "CPU del protector ${CP} % > 5 %"; fi
 tecla KEYCODE_DPAD_UP; sleep 4
 captura "07-protector-rojo-comic"
@@ -148,6 +149,9 @@ tecla KEYCODE_BACK; sleep 2
 # Protector real (DreamService) mediante Somnambulator
 SH am start -n com.android.systemui/.Somnambulator >/dev/null 2>&1; sleep 6
 if SH dumpsys dreams | grep -q "tvhud.protector"; then ok "El sistema arrancó Protector HUD como protector de pantalla"; captura "09-protector-real"
+  sleep 20; CD="$(medir_cpu io.github.morenoeste.tvhud.protector 40)"
+  nota "Protector real (DreamService, 40 s): ${CD} %"
+  if [ "$CD" != NA ] && awk -v c="$CD" 'BEGIN{exit !(c <= 5)}'; then ok "CPU del protector real ${CD} % ≤ 5 %"; else mal "CPU del protector real ${CD} % > 5 %"; fi
 else nota "No se pudo confirmar el protector real con Somnambulator en este emulador"; fi
 tecla KEYCODE_HOME; sleep 2
 sin_cierres "protector"

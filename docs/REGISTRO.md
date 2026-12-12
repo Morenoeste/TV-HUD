@@ -18,3 +18,14 @@
 - [ ] `respaldo` → `instalar` → `subir-contenido` con el TV encendido.
 - [ ] Confirmar que el botón Inicio abre Inicio HUD (si no, `-DesactivarLauncherOriginal`).
 - [ ] Revisar `traer-registros` tras un día de uso y pasar errores a `docs/ERRORES.md`.
+
+## 2026-12-12 · ampliación (pedido de la otra sesión: construir y simular, sin conectar el TV)
+
+Sin conexión al TV ni instalación: todo se probó en la nube.
+
+1. **Temas con selector**: `Tema` (cristal claro / rojo cómic). Baldosa **Tema** en Favoritas; el inicio lo difunde a ¿Qué ver? y al protector (`ReceptorTema`). En la vista previa del protector ↑/↓ cambia el tema. También por adb: `am start -n io.github.morenoeste.tvhud.inicio/.InicioActivity --es tema rojo_comic`.
+2. **Fila "Continuar viendo"** (máx. 5, una por app, de la más reciente a la más antigua) con tres fuentes: sesiones multimedia (MediaSession, título y artista de lo que suena o está en pausa), Watch Next de Android TV (si el sistema deja leerlo) y apps recientes (UsageStats). `instalar` concede por adb el acceso al uso y el oyente multimedia; `restaurar` lo revierte.
+3. **CPU**: el fondo del inicio se anima a 20 fps solo mientras se usa el control y queda estático a los 45 s sin teclas; viñeta, telaraña, líneas y trama de puntos se pintan una vez en un mapa de bits; menos partículas; el protector va a 4 fps y ya no hace paneo (la página entra completa en un marco 2:3).
+4. **Pruebas unitarias** (JUnit, 20): clima (Open-Meteo y códigos WMO), notas, temas, combinación de "Continuar viendo" y recomendador (valida el catálogo y las 112 combinaciones de respuestas). Corren en la CI (`testDebugUnitTest`).
+5. **Simulación en emulador Android TV 11** (GitHub Actions, `scripts/simular-emulador.sh`): respaldo → instalar → interfaz con uiautomator y capturas → CPU en reposo → ¿Qué ver? → protector (vista previa y DreamService real) → restaurar verificado; luego el mismo ciclo con los scripts PowerShell. Capturas y resultados en la versión [`simulacion`](https://github.com/Morenoeste/TV-HUD/releases/tag/simulacion).
+6. Guía corta: `docs/GUIA-INSTALACION.md`.

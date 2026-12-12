@@ -13,7 +13,7 @@ $Data = '/sdcard/Android/data'
 $P = 'io.github.morenoeste.tvhud.protector'
 $I = 'io.github.morenoeste.tvhud.inicio'
 # Android 11 no deja a adb crear carpetas en Android/data: que cada app cree las suyas.
-foreach ($paq in $P, $I) { ShTv am broadcast -n "$paq/io.github.morenoeste.tvhud.comun.ReceptorPreparar" | Out-Null }
+foreach ($paq in $P, $I) { ShTv am broadcast -f 32 -n "$paq/io.github.morenoeste.tvhud.comun.ReceptorPreparar" | Out-Null }
 Start-Sleep -Seconds 2
 ShTv ls "$Data/$P/files/comic" 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) { Fallo "No existe $Data/$P/files/comic. ¿Está instalado el protector? Corre primero .\scripts\instalar.ps1" }

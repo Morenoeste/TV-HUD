@@ -205,9 +205,10 @@ public class FondoClimaView extends View {
         pVineta.setShader(new LinearGradient(0, 0, w, 0,
                 new int[]{Color.argb(70, 226, 54, 54), Color.TRANSPARENT, Color.TRANSPARENT, Color.argb(70, 43, 108, 255)},
                 new float[]{0f, 0.25f, 0.75f, 1f}, Shader.TileMode.CLAMP));
-        int alfaNube = deDia ? 120 : 70;
-        pNube.setColor(escena == Clima.Escena.TORMENTA || escena == Clima.Escena.LLUVIA
-                ? Color.argb(alfaNube + 40, 60, 66, 80) : Color.argb(alfaNube, 235, 240, 248));
+        boolean oscura = escena == Clima.Escena.TORMENTA || escena == Clima.Escena.LLUVIA;
+        pNube.setFilterBitmap(true);
+        pNube.setAlpha(deDia ? 150 : 90);
+        pNube.setColorFilter(oscura ? new android.graphics.LightingColorFilter(0x5A6070, 0) : null);
         pNiebla.setColor(Color.argb(deDia ? 60 : 40, 220, 226, 232));
         pLluvia.setColor(Color.argb(deDia ? 150 : 110, 200, 220, 255));
         pEstrella.setColor(Color.WHITE);
@@ -242,12 +243,12 @@ public class FondoClimaView extends View {
         switch (escena) {
             case DESPEJADO: nNubes = 2; break;
             case NIEBLA: nNubes = 3; break;
-            default: nNubes = 7;
+            default: nNubes = 5;
         }
         nubes = new float[nNubes * 4];
         for (int i = 0; i < nNubes; i++) {
             nubes[i * 4] = azar.nextFloat() * w;
-            nubes[i * 4 + 1] = h * (0.06f + azar.nextFloat() * 0.35f);
+            nubes[i * 4 + 1] = h * (0.10f + azar.nextFloat() * 0.30f);
             nubes[i * 4 + 2] = w * (0.18f + azar.nextFloat() * 0.22f);
             nubes[i * 4 + 3] = w * (0.004f + azar.nextFloat() * 0.01f);
         }
@@ -336,10 +337,30 @@ public class FondoClimaView extends View {
         }
     }
 
+    /** Nube de bordes suaves pintada una vez (degradados radiales) y reutilizada escalada. */
+    private static Bitmap spriteNube;
+    private final android.graphics.RectF rNube = new android.graphics.RectF();
+
+    private static synchronized Bitmap spriteNube() {
+        if (spriteNube == null) {
+            int w = 384, h = 160;
+            spriteNube = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas cc = new Canvas(spriteNube);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+            float[][] bolas = {{0.30f, 0.62f, 0.26f}, {0.50f, 0.45f, 0.30f}, {0.70f, 0.60f, 0.25f}, {0.45f, 0.70f, 0.28f}};
+            for (float[] b : bolas) {
+                float cx = b[0] * w, cy = b[1] * h, r = b[2] * w;
+                p.setShader(new RadialGradient(cx, cy, r, new int[]{0xB0FFFFFF, 0x60FFFFFF, 0x00FFFFFF},
+                        new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+                cc.drawCircle(cx, cy, r, p);
+            }
+        }
+        return spriteNube;
+    }
+
     private void dibujarNube(Canvas c, float x, float y, float ancho) {
-        float alto = ancho * 0.28f;
-        c.drawOval(x - ancho * 0.5f, y - alto * 0.3f, x + ancho * 0.5f, y + alto * 0.7f, pNube);
-        c.drawOval(x - ancho * 0.3f, y - alto * 0.8f, x + ancho * 0.15f, y + alto * 0.3f, pNube);
-        c.drawOval(x - ancho * 0.05f, y - alto, x + ancho * 0.38f, y + alto * 0.2f, pNube);
+        float alto = ancho * 0.42f;
+        rNube.set(x - ancho * 0.5f, y - alto * 0.5f, x + ancho * 0.5f, y + alto * 0.5f);
+        c.drawBitmap(spriteNube(), null, rNube, pNube);
     }
 }

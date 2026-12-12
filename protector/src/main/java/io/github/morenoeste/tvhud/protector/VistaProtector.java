@@ -37,9 +37,11 @@ import io.github.morenoeste.tvhud.comun.Tema;
 public class VistaProtector extends FrameLayout {
 
     private static final long CADA_PAGINA = 25_000;
-    /** Fondo del protector casi quieto: nubes y lluvia a pocos cuadros para mantener la CPU baja. */
-    static final int FPS_FONDO = 4;
-    private static final long CADA_RELOJ = 10_000;
+    /**
+     * Fondo del protector quieto (se redibuja cada minuto): con 4-6 fps el emulador marcó 5-38 %
+     * de CPU. Lo que se mueve es la página de cómic (cada 25 s) y el HUD (anti-quemado, cada minuto).
+     */
+    static final int FPS_FONDO = 0;
     private static final long CADA_CLIMA = 20 * 60_000;
     private static final long CADA_NOTA = 15_000;
     private static final long CADA_DESPLAZAR = 60_000; // contra quemado de pantalla
@@ -59,7 +61,7 @@ public class VistaProtector extends FrameLayout {
     private int paso = 0;
 
     private final Runnable relojTic = new Runnable() {
-        @Override public void run() { pintarReloj(); h.postDelayed(this, CADA_RELOJ); }
+        @Override public void run() { pintarReloj(); h.postDelayed(this, Hud.hastaProximoMinuto()); }
     };
     private final Runnable climaTic = new Runnable() {
         @Override public void run() { Clima.actualizar(getContext(), VistaProtector.this::pintarClima); h.postDelayed(this, CADA_CLIMA); }
@@ -227,8 +229,8 @@ public class VistaProtector extends FrameLayout {
         entra.setImageBitmap(bmp);
 
         // Página completa ajustada al marco (proporción de página de cómic: sin paneo, menos CPU).
-        entra.animate().alpha(1f).setDuration(900).start();
-        sale.animate().alpha(0f).setDuration(900).withEndAction(() -> sale.setImageDrawable(null)).start();
+        entra.animate().alpha(1f).setDuration(450).start();
+        sale.animate().alpha(0f).setDuration(450).withEndAction(() -> sale.setImageDrawable(null)).start();
     }
 
     private Bitmap decodificar(File f, int anchoObjetivo, int altoObjetivo) {
@@ -264,8 +266,6 @@ public class VistaProtector extends FrameLayout {
     private void siguienteNota() {
         if (notas.isEmpty()) return;
         indiceNota = (indiceNota + 1) % notas.size();
-        tNota.setAlpha(0f);
         tNota.setText(notas.get(indiceNota));
-        tNota.animate().alpha(1f).setDuration(500).start();
     }
 }

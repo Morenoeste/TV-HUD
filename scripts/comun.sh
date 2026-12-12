@@ -44,5 +44,6 @@ leer_estado() { # archivo clave
 }
 
 actividad_visible() { # paquete/actividad en primer plano
-  sh_tv dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity' | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -n1
+  # (|| true: grep -m1 corta la tubería y con pipefail + set -e abortaba instalar.sh — simulación 2)
+  { sh_tv dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | head -n1 | grep -oE '[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+' | head -n1; } 2>/dev/null || true
 }

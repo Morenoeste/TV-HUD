@@ -80,13 +80,13 @@ public class InicioActivity extends Activity {
 
     static final long REPOSO_MS = 45_000;
     static final int FPS_ACTIVO = 20;
-    private static final long CADA_RELOJ = 10_000;
     private static final long CADA_CLIMA = 15 * 60_000;
     private static final long CADA_NOTA = 12_000;
     private static final long CADA_CONTINUAR = 5 * 60_000;
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private FondoClimaView fondo;
+    private ScrollView scroll;
     private TextView tHora, tFecha, tSaludo, tTemp, tDesc, tResumen, tNota, tAvisoContinuar;
     private GridLayout gContinuar, gFavoritas, gApps;
     private List<String> notas = new ArrayList<>();
@@ -99,7 +99,7 @@ public class InicioActivity extends Activity {
     private volatile int generacionContinuar = 0;
 
     private final Runnable relojTic = new Runnable() {
-        @Override public void run() { pintarReloj(); h.postDelayed(this, CADA_RELOJ); }
+        @Override public void run() { pintarReloj(); h.postDelayed(this, Hud.hastaProximoMinuto()); }
     };
     private final Runnable climaTic = new Runnable() {
         @Override public void run() { pedirClima(); h.postDelayed(this, CADA_CLIMA); }
@@ -257,7 +257,7 @@ public class InicioActivity extends Activity {
         cab.addView(clima, new LinearLayout.LayoutParams(-2, -2));
 
         // Cuerpo desplazable: continuar viendo, favoritas y apps.
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
         scroll.setSmoothScrollingEnabled(true);
@@ -346,6 +346,7 @@ public class InicioActivity extends Activity {
         TextView t = Hud.texto(this, 12, Tema.actual().texto, detalle != null);
         t.setTextColor(Hud.colorTextoBaldosa());
         t.setDuplicateParentStateEnabled(true);
+        if (Tema.actual().comic) t.setShadowLayer(0, 0, 0, 0);
         t.setText(nombre);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
@@ -356,6 +357,7 @@ public class InicioActivity extends Activity {
             TextView d = Hud.texto(this, 11, Tema.actual().textoSuave, false);
             d.setTextColor(Hud.colorTextoBaldosa());
             d.setDuplicateParentStateEnabled(true);
+            if (Tema.actual().comic) d.setShadowLayer(0, 0, 0, 0);
             d.setAlpha(0.85f);
             d.setText(detalle);
             d.setSingleLine(true);
@@ -369,6 +371,10 @@ public class InicioActivity extends Activity {
             v.animate().scaleX(foco ? 1.07f : 1f).scaleY(foco ? 1.07f : 1f).setDuration(130).start();
             v.setElevation(foco ? Hud.dp(this, 8) : 0);
             v.setZ(foco ? 1 : 0);
+            // En las dos primeras filas, mostrar desde arriba (que no se oculte "Continuar viendo").
+            if (foco && scroll != null && (v.getParent() == gContinuar || v.getParent() == gFavoritas)) {
+                scroll.smoothScrollTo(0, 0);
+            }
         });
 
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
@@ -403,9 +409,11 @@ public class InicioActivity extends Activity {
     private void siguienteNota() {
         if (notas.isEmpty()) return;
         indiceNota = (indiceNota + 1) % notas.size();
-        tNota.setAlpha(0f);
         tNota.setText(notas.get(indiceNota));
-        tNota.animate().alpha(1f).setDuration(400).start();
+        if (fondo.getFps() > 0) { // transición solo con uso; en reposo, cambio directo (1 cuadro)
+            tNota.setAlpha(0f);
+            tNota.animate().alpha(1f).setDuration(400).start();
+        }
     }
 
     private void cargarApps() {

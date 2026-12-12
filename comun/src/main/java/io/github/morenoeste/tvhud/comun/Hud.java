@@ -73,6 +73,12 @@ public final class Hud {
                 new int[]{t.textoEnFoco(), t.texto});
     }
 
+    /** Milisegundos hasta el próximo cambio de minuto (para redibujar el reloj solo entonces). */
+    public static long hastaProximoMinuto() {
+        long ahora = System.currentTimeMillis();
+        return 60_000 - (ahora % 60_000) + 250;
+    }
+
     public static String hora(Date d) {
         return new SimpleDateFormat("HH:mm", ES).format(d);
     }
@@ -84,6 +90,7 @@ public final class Hud {
 
     public static String saludo(Date d) {
         int h = Integer.parseInt(new SimpleDateFormat("H", ES).format(d));
+        if (h < 5) return "Buenas noches";
         if (h < 12) return "Buenos días";
         if (h < 19) return "Buenas tardes";
         return "Buenas noches";
