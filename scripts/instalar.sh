@@ -27,7 +27,8 @@ exec > >(tee -a "$LOG") 2>&1
 
 mkdir -p "$DIR_APKS"
 for apk in "${APKS[@]}"; do
-  if [ ! -f "$DIR_APKS/$apk" ]; then
+  # Sin TV_HUD_APKS se baja siempre la última compilación (evita reinstalar APK viejos de apks/).
+  if [ -z "${TV_HUD_APKS:-}" ] || [ ! -f "$DIR_APKS/$apk" ]; then
     info "Descargando $apk de la última compilación publicada…"
     curl -fL --retry 3 -o "$DIR_APKS/$apk" "$REPO_URL/releases/download/ultima/$apk" \
       || fallo "No pude descargar $apk. Compílalo con ./gradlew assembleDebug y cópialo en apks/."

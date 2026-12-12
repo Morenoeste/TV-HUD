@@ -19,7 +19,8 @@ try {
     New-Item -ItemType Directory -Force -Path $DirApks | Out-Null
     foreach ($apk in $Apks) {
         $ruta = Join-Path $DirApks $apk
-        if (-not (Test-Path $ruta)) {
+        # Sin TV_HUD_APKS se baja siempre la última compilación (evita reinstalar APK viejos de apks\).
+        if (-not $env:TV_HUD_APKS -or -not (Test-Path $ruta)) {
             Info "Descargando $apk de la última compilación publicada..."
             try { Invoke-WebRequest -UseBasicParsing -Uri "$RepoUrl/releases/download/ultima/$apk" -OutFile $ruta }
             catch { Fallo "No pude descargar $apk. Compílalo con .\gradlew.bat assembleDebug y cópialo en apks\." }

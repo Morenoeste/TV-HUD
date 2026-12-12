@@ -42,3 +42,12 @@ Sin conexión al TV ni instalación: todo se probó en la nube.
 1. Activar la depuración en el TV y aceptar la huella del PC.
 2. `respaldo` → `instalar` (automático: opción A y, si no basta, B) → `subir-contenido`.
 3. Subir la etiqueta `restauracion-inicial` desde el PC.
+
+## 2026-12-12 (noche) · Botón Inicio: opciones A y B
+
+- Prueba real en el TCL: con launcherx desactivado, Inicio abría la RecoveryActivity de setupwraith. Se restauró.
+- `instalar` (por defecto) prueba **A** (desactiva launcherx + setupwraith, reversible) y si Inicio no abre el HUD
+  reactiva lo tocado y pasa sola a **B** (servicio de accesibilidad `ServicioInicio`). `restaurar` deshace ambas.
+- Simulación en verde (commit e52eaeb): A con bash y PowerShell; A que no basta → B; B abre el HUD desde Ajustes y
+  con doble pulsación; CPU en reposo 0,07 % (también con B); protector 1,9–3,0 %; restauración verificada de A y B.
+- Mañana en el PC: `git pull` en la rama y `.\scripts\instalar.ps1` (baja siempre los APK nuevos).
